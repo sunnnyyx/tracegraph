@@ -1,0 +1,19 @@
+services:
+  api:
+    restart: unless-stopped
+    environment:
+      TRACEGRAPH_READ_ONLY: "0"
+    volumes:
+      - tracegraph-backups:/backups
+  worker:
+    restart: unless-stopped
+    environment:
+      TRACEGRAPH_READ_ONLY: "0"
+
+volumes:
+  tracegraph-state:
+    name: ${TRACEGRAPH_STATE_VOLUME:-tracegraph-production-data}
+    external: true
+  tracegraph-backups:
+    name: ${TRACEGRAPH_BACKUP_VOLUME:-tracegraph-production-backups}
+    external: true

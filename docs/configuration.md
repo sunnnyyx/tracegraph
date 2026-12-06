@@ -19,3 +19,5 @@ The upload limit is 2 MiB, with up to 40 pages for text-based PDFs. Scanned PDFs
 | `TRACEGRAPH_QUERY_PER_MINUTE` | `30` per actor and workspace. |
 | `TRACEGRAPH_AUTH_FAILURES_PER_MINUTE` | `15` per client address. |
 | `FORWARDED_ALLOW_IPS` | `127.0.0.1` by default. Trust only the reverse proxy addresses you control. |
+
+The [production Compose file](../deploy/production.compose.yaml) adds restart policies and uses external volumes. Its optional volume names are `TRACEGRAPH_STATE_VOLUME` and `TRACEGRAPH_BACKUP_VOLUME`, which default to `tracegraph-production-data` and `tracegraph-production-backups`. Choose distinct volumes for separate instances.

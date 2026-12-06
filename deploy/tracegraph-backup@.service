@@ -1,0 +1,10 @@
+[Unit]
+Description=Back up the TraceGraph workspace %i
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/srv/tracegraph
+ExecStart=/usr/bin/docker compose -f compose.yaml -f deploy/production.compose.yaml exec -T api python -m app backup-rotate %i /backups --keep 7
+TimeoutStartSec=120

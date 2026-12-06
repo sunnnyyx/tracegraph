@@ -69,7 +69,7 @@ SQLite keeps the API, worker, and backup procedure portable on one host. This av
 - Graph extraction and structured answers use explicit patterns. The browser supports unrestricted evidence search. It displays source text and does not generate open-ended answers.
 - Historical reads use effective time. Ingestion time is recorded for auditing. The API has no second system-time cutoff to reconstruct what the system knew before a backfill.
 - PDFs need extractable text. The deployment is single-host and current results are measured against small benchmarks and a synthetic capacity test.
-- The verified deployment is local. The read-only public-demo configuration and reverse-proxy template are ready for review before choosing a host.
+- The authenticated production configuration has been verified locally with Docker. A live deployment requires a Linux host and HTTPS.
 
 ## Development and operations
 
@@ -77,6 +77,7 @@ The local test suite includes 14 tests covering version selection, access, limit
 
 - [Contributing and checks](docs/contributing.md)
 - [Configuration and limits](docs/configuration.md)
+- [Production deployment for real documents](docs/production-deploy.md)
 - [Threat model and public-demo setup](docs/security.md)
 - [Backup, restore, and scheduled snapshots](docs/recovery.md)
 - [Release roadmap](docs/production-roadmap.md)

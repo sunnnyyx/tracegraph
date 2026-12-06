@@ -8,6 +8,7 @@ RUN apt-get update \
     && groupadd --gid 10001 tracegraph \
     && useradd --uid 10001 --gid tracegraph --no-create-home tracegraph \
     && mkdir /data && chown tracegraph:tracegraph /data
+RUN install -d -m 0700 -o tracegraph -g tracegraph /backups
 COPY app/ app/
 COPY data/ data/
 ENV PYTHONDONTWRITEBYTECODE=1 TRACEGRAPH_DATA=/data
