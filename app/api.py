@@ -1,8 +1,10 @@
 """HTTP API with request limits and workspace-aware authorization."""
 import logging
+import os
 import sqlite3
 import time
 from contextlib import asynccontextmanager
+from hmac import compare_digest
 from pathlib import Path
 from threading import Event, Lock, Thread
 from typing import Annotated, Literal
@@ -16,7 +18,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.exceptions import HTTPException
 
 from . import evaluation, ingest
-from .auth import Actor, authenticate, authorize, identities
+from .auth import Actor, authenticate, authorize, digest, identities
+from .bucket_backup import snapshot_to_bucket
 from .operations import Metrics, RateLimits, read_only, setting
 from .query import Question, feedback, investigate, query_result, search
 from .store import MAX_UPLOAD, Problem, Store, chunk_chars, data_dir, new_id
@@ -25,6 +28,7 @@ LOG = logging.getLogger("tracegraph.api")
 bearer = HTTPBearer(auto_error=False)
 api = APIRouter(prefix="/api/v1")
 eval_lock = Lock()
+backup_lock = Lock()
 
 
 @asynccontextmanager
@@ -159,6 +163,23 @@ def current_actor(request: Request, credentials: Annotated[HTTPAuthorizationCred
 
 
 Principal = Annotated[Actor, Depends(current_actor)]
+
+
+@api.post("/ops/backups", include_in_schema=False)
+def backup_to_bucket(request: Request, credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]):
+    expected = os.getenv("TRACEGRAPH_BACKUP_TOKEN_SHA256")
+    if not expected:
+        raise Problem(404, "not_found", "This operation is unavailable.")
+    if credentials is None or not compare_digest(digest(credentials.credentials).hex(), expected):
+        raise Problem(401, "invalid_token", "A valid backup bearer token is required.")
+    if not backup_lock.acquire(blocking=False):
+        raise Problem(409, "backup_running", "A backup is already running.")
+    try:
+        for store in request.app.state.stores.values():
+            snapshot_to_bucket(store)
+    finally:
+        backup_lock.release()
+    return {"status": "verified", "workspaces": len(request.app.state.stores)}
 
 
 def store_for(request, actor):

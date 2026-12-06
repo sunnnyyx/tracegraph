@@ -1,0 +1,28 @@
+name: Railway daily backup
+
+on:
+  schedule:
+    - cron: '37 2 * * *'
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: tracegraph-railway-backup
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    if: vars.TRACEGRAPH_RAILWAY_URL != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Snapshot and verify the restored copy on Railway
+        env:
+          TRACEGRAPH_RAILWAY_URL: ${{ vars.TRACEGRAPH_RAILWAY_URL }}
+          TRACEGRAPH_BACKUP_TOKEN: ${{ secrets.TRACEGRAPH_BACKUP_TOKEN }}
+        run: |
+          test -n "$TRACEGRAPH_BACKUP_TOKEN"
+          curl --fail-with-body --silent --show-error --proto '=https' \
+            --connect-timeout 15 --max-time 130 --retry 2 --retry-max-time 240 \
+            --header "Authorization: Bearer $TRACEGRAPH_BACKUP_TOKEN" --data '' \
+            "${TRACEGRAPH_RAILWAY_URL%/}/api/v1/ops/backups"
