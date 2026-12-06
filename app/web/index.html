@@ -25,16 +25,14 @@
   <main>
     <section id="welcome" class="welcome shell">
       <div class="welcome-main">
-        <p class="eyebrow">Document investigation</p>
-        <h1>Find the passage.<br><span>Follow the evidence.</span></h1>
-        <p class="intro">Search your operational documents and trace each result to the original page or line.</p>
+        <h1>Document workspace</h1>
+        <p class="intro">Connect to upload and search versioned documents.</p>
         <button id="welcome-connect" class="button primary" type="button">Connect workspace</button>
       </div>
-      <ul class="steps" aria-label="Investigation workflow">
-        <li><span class="step-icon upload-icon" aria-hidden="true"></span><div><strong>Upload your sources</strong><p>Markdown, text, and searchable PDFs.</p></div></li>
-        <li><span class="step-icon search-icon" aria-hidden="true"></span><div><strong>Search every version</strong><p>Find passages as of the date you choose.</p></div></li>
-        <li><span class="step-icon cite-icon" aria-hidden="true"></span><div><strong>Verify the citation</strong><p>Inspect the exact page or source lines.</p></div></li>
-      </ul>
+      <div class="welcome-formats">
+        <strong>Supported formats</strong>
+        <span>Markdown, plain text, and text-based PDF</span>
+      </div>
     </section>
 
     <div id="workspace" class="shell" hidden>
@@ -47,7 +45,7 @@
       <section id="investigate-view" class="view" aria-labelledby="investigate-title">
         <header class="view-heading">
           <h1 id="investigate-title" tabindex="-1">Investigate</h1>
-          <p>Search your documents and verify the source of each result.</p>
+          <p>Search indexed documents and open source citations.</p>
         </header>
         <form id="search-form" class="search-panel">
           <label for="question" class="field-label">Search documents</label>

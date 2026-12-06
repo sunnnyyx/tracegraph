@@ -80,4 +80,4 @@ Wait for **Indexed** in the Documents tab, then search for `payments-inc101`. Th
 3. **Search.** Use the Investigate tab to submit a term or question. Hybrid is the default. You can choose another retrieval mode, limit the search to a service, or use **Version at a date** to inspect an earlier snapshot.
 4. **Verify.** Choose **Open citation** on a result to see its numbered source lines. The viewer shows the effective timestamp and PDF page when available. **Copy citation** includes the stable version ID.
 
-The interface uses a dark charcoal and orange palette, a TraceGraph node mark, and self-hosted Inter. The font license is bundled with the [UI assets](../app/web/assets/fonts/OFL.txt).
+The self-hosted Inter font license is bundled with the [UI assets](../app/web/assets/fonts/OFL.txt).
