@@ -1,0 +1,18 @@
+{
+  "corpus_passages": 4000,
+  "ingest_document_passages": 100,
+  "mode": "hybrid",
+  "platform": "Darwin arm64",
+  "python": "3.12.13",
+  "sqlite": "3.53.3",
+  "search": {
+    "samples": 48,
+    "p50_ms": 114.988,
+    "p95_ms": 118.706
+  },
+  "upload_and_ingest": {
+    "samples": 24,
+    "p50_ms": 7.489,
+    "p95_ms": 10.384
+  }
+}

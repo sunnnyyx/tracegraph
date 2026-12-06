@@ -1,0 +1,47 @@
+x-tracegraph: &tracegraph
+  build: .
+  image: ${TRACEGRAPH_IMAGE:-tracegraph-local:dev}
+  environment: &tracegraph-env
+    TRACEGRAPH_USERS: ${TRACEGRAPH_USERS:?Configure workspace credentials before starting Compose}
+    FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
+    TRACEGRAPH_READ_ONLY: ${TRACEGRAPH_READ_ONLY:-0}
+    TRACEGRAPH_SEARCH_PER_MINUTE: ${TRACEGRAPH_SEARCH_PER_MINUTE:-60}
+    TRACEGRAPH_QUERY_PER_MINUTE: ${TRACEGRAPH_QUERY_PER_MINUTE:-30}
+    TRACEGRAPH_AUTH_FAILURES_PER_MINUTE: ${TRACEGRAPH_AUTH_FAILURES_PER_MINUTE:-15}
+    TRACEGRAPH_CHUNK_CHARS: ${TRACEGRAPH_CHUNK_CHARS:-720}
+  volumes:
+    - tracegraph-state:/data
+  read_only: true
+  tmpfs:
+    - /tmp:size=64m,mode=1777
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+services:
+  api:
+    <<: *tracegraph
+    ports:
+      - "127.0.0.1:${TRACEGRAPH_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=2).close()"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+  worker:
+    <<: *tracegraph
+    command: ["python", "-m", "app", "worker"]
+    environment:
+      <<: *tracegraph-env
+      TRACEGRAPH_WORKER_HEARTBEAT: /tmp/tracegraph-worker.heartbeat
+    depends_on:
+      api:
+        condition: service_healthy
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "python", "-m", "app", "worker-health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+volumes:
+  tracegraph-state:

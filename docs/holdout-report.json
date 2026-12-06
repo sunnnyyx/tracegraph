@@ -1,0 +1,1325 @@
+{
+  "version": "holdout-v1",
+  "sha256": "0f5ee55abfe34384df814871968c71c83c2734fa0f161d4ffbe8d0da30450c49",
+  "documents": 20,
+  "distractors": 7,
+  "learned_model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "cases": 16,
+  "modes": {
+    "keyword": {
+      "recall_at_5": 1.0,
+      "mrr": 0.82812,
+      "results": [
+        {
+          "id": "cf-extent",
+          "group": "public",
+          "picked": [
+            "cloudflare-impact",
+            "cloudflare-recovery",
+            "noise-cloudflare",
+            "aws-observability",
+            "aws-congestion"
+          ],
+          "gold": [
+            "cloudflare-impact"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "cf-revert",
+          "group": "public",
+          "picked": [
+            "cloudflare-impact",
+            "larch-upstream",
+            "noise-cloudflare",
+            "cloudflare-recovery"
+          ],
+          "gold": [
+            "cloudflare-recovery"
+          ],
+          "recall": 1.0,
+          "rr": 0.25
+        },
+        {
+          "id": "cf-time",
+          "group": "public",
+          "picked": [
+            "cloudflare-impact",
+            "noise-cloudflare",
+            "mint-mitigation"
+          ],
+          "gold": [
+            "cloudflare-impact"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "aws-cause",
+          "group": "public",
+          "picked": [
+            "aws-congestion",
+            "aws-observability",
+            "delta-notification",
+            "noise-ec2",
+            "noise-aws-canary"
+          ],
+          "gold": [
+            "aws-congestion"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "aws-retry",
+          "group": "public",
+          "picked": [
+            "aws-congestion",
+            "cloudflare-recovery",
+            "elm-rollout",
+            "birch-failover",
+            "noise-cloudflare"
+          ],
+          "gold": [
+            "aws-congestion"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "aws-logs",
+          "group": "public",
+          "picked": [
+            "elm-rollout",
+            "aws-observability",
+            "birch-failover",
+            "noise-aws-canary",
+            "aws-congestion"
+          ],
+          "gold": [
+            "aws-observability"
+          ],
+          "recall": 1.0,
+          "rr": 0.5
+        },
+        {
+          "id": "aws-running",
+          "group": "public",
+          "picked": [
+            "aws-impact"
+          ],
+          "gold": [
+            "aws-impact"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "aws-chain",
+          "group": "public",
+          "picked": [
+            "aws-observability",
+            "cloudflare-recovery",
+            "cloudflare-impact",
+            "aws-congestion",
+            "noise-cloudflare"
+          ],
+          "gold": [
+            "aws-congestion",
+            "aws-observability"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "elm-release",
+          "group": "paraphrased",
+          "picked": [
+            "elm-upstream",
+            "elm-rollout",
+            "noise-mint",
+            "mint-mitigation",
+            "noise-elm"
+          ],
+          "gold": [
+            "elm-rollout"
+          ],
+          "recall": 1.0,
+          "rr": 0.5
+        },
+        {
+          "id": "elm-chain",
+          "group": "paraphrased",
+          "picked": [
+            "elm-upstream",
+            "cloudflare-recovery",
+            "elm-rollout",
+            "delta-notification",
+            "noise-elm"
+          ],
+          "gold": [
+            "elm-rollout",
+            "elm-upstream"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "birch-pause",
+          "group": "paraphrased",
+          "picked": [
+            "birch-failover",
+            "noise-birch",
+            "noise-aws-canary",
+            "cloudflare-impact"
+          ],
+          "gold": [
+            "birch-failover"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "mint-before",
+          "group": "paraphrased",
+          "picked": [
+            "noise-mint",
+            "mint-mitigation",
+            "aws-observability",
+            "cloudflare-recovery"
+          ],
+          "gold": [
+            "mint-mitigation"
+          ],
+          "recall": 1.0,
+          "rr": 0.5
+        },
+        {
+          "id": "delta-backup",
+          "group": "paraphrased",
+          "picked": [
+            "noise-delta",
+            "delta-notification",
+            "elm-rollout",
+            "birch-failover"
+          ],
+          "gold": [
+            "delta-notification"
+          ],
+          "recall": 1.0,
+          "rr": 0.5
+        },
+        {
+          "id": "larch-release",
+          "group": "paraphrased",
+          "picked": [
+            "larch-change",
+            "larch-upstream",
+            "noise-mint",
+            "mint-mitigation",
+            "noise-elm"
+          ],
+          "gold": [
+            "larch-change"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "larch-chain",
+          "group": "paraphrased",
+          "picked": [
+            "larch-upstream",
+            "larch-change",
+            "larch-prior",
+            "noise-mint",
+            "noise-cloudflare"
+          ],
+          "gold": [
+            "larch-change",
+            "larch-prior",
+            "larch-upstream"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "mint-finish",
+          "group": "paraphrased",
+          "picked": [
+            "mint-mitigation",
+            "noise-birch",
+            "noise-mint"
+          ],
+          "gold": [
+            "mint-mitigation"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        }
+      ]
+    },
+    "vector": {
+      "recall_at_5": 0.90625,
+      "mrr": 0.875,
+      "results": [
+        {
+          "id": "cf-extent",
+          "group": "public",
+          "picked": [
+            "cloudflare-impact",
+            "cloudflare-recovery",
+            "aws-impact",
+            "birch-failover",
+            "mint-mitigation"
+          ],
+          "gold": [
+            "cloudflare-impact"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "cf-revert",
+          "group": "public",
+          "picked": [
+            "cloudflare-impact",
+            "cloudflare-recovery",
+            "larch-upstream",
+            "larch-prior",
+            "noise-cloudflare"
+          ],
+          "gold": [
+            "cloudflare-recovery"
+          ],
+          "recall": 1.0,
+          "rr": 0.5
+        },
+        {
+          "id": "cf-time",
+          "group": "public",
+          "picked": [
+            "cloudflare-impact",
+            "noise-mint",
+            "noise-cloudflare",
+            "aws-impact",
+            "mint-mitigation"
+          ],
+          "gold": [
+            "cloudflare-impact"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "aws-cause",
+          "group": "public",
+          "picked": [
+            "aws-congestion",
+            "noise-mint",
+            "noise-cloudflare",
+            "aws-observability",
+            "larch-upstream"
+          ],
+          "gold": [
+            "aws-congestion"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "aws-retry",
+          "group": "public",
+          "picked": [
+            "aws-congestion",
+            "aws-impact",
+            "mint-mitigation",
+            "elm-rollout",
+            "birch-failover"
+          ],
+          "gold": [
+            "aws-congestion"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "aws-logs",
+          "group": "public",
+          "picked": [
+            "elm-rollout",
+            "noise-aws-canary",
+            "birch-failover",
+            "aws-congestion",
+            "delta-notification"
+          ],
+          "gold": [
+            "aws-observability"
+          ],
+          "recall": 0.0,
+          "rr": 0
+        },
+        {
+          "id": "aws-running",
+          "group": "public",
+          "picked": [
+            "aws-impact",
+            "mint-mitigation",
+            "noise-mint",
+            "cloudflare-recovery"
+          ],
+          "gold": [
+            "aws-impact"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "aws-chain",
+          "group": "public",
+          "picked": [
+            "aws-observability",
+            "cloudflare-recovery",
+            "noise-elm",
+            "noise-cloudflare",
+            "noise-aws-canary"
+          ],
+          "gold": [
+            "aws-congestion",
+            "aws-observability"
+          ],
+          "recall": 0.5,
+          "rr": 1.0
+        },
+        {
+          "id": "elm-release",
+          "group": "paraphrased",
+          "picked": [
+            "elm-rollout",
+            "elm-upstream",
+            "larch-change",
+            "noise-delta",
+            "noise-ec2"
+          ],
+          "gold": [
+            "elm-rollout"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "elm-chain",
+          "group": "paraphrased",
+          "picked": [
+            "elm-upstream",
+            "noise-elm",
+            "elm-rollout",
+            "noise-cloudflare",
+            "delta-notification"
+          ],
+          "gold": [
+            "elm-rollout",
+            "elm-upstream"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "birch-pause",
+          "group": "paraphrased",
+          "picked": [
+            "birch-failover",
+            "noise-birch",
+            "larch-prior",
+            "cloudflare-impact",
+            "larch-change"
+          ],
+          "gold": [
+            "birch-failover"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "mint-before",
+          "group": "paraphrased",
+          "picked": [
+            "mint-mitigation",
+            "aws-observability",
+            "noise-mint",
+            "noise-aws-canary",
+            "elm-upstream"
+          ],
+          "gold": [
+            "mint-mitigation"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "delta-backup",
+          "group": "paraphrased",
+          "picked": [
+            "noise-delta",
+            "delta-notification",
+            "noise-elm",
+            "aws-congestion",
+            "birch-failover"
+          ],
+          "gold": [
+            "delta-notification"
+          ],
+          "recall": 1.0,
+          "rr": 0.5
+        },
+        {
+          "id": "larch-release",
+          "group": "paraphrased",
+          "picked": [
+            "larch-change",
+            "larch-upstream",
+            "mint-mitigation",
+            "noise-elm",
+            "noise-mint"
+          ],
+          "gold": [
+            "larch-change"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "larch-chain",
+          "group": "paraphrased",
+          "picked": [
+            "larch-change",
+            "larch-upstream",
+            "larch-prior",
+            "noise-elm",
+            "noise-mint"
+          ],
+          "gold": [
+            "larch-change",
+            "larch-prior",
+            "larch-upstream"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "mint-finish",
+          "group": "paraphrased",
+          "picked": [
+            "mint-mitigation",
+            "noise-mint",
+            "cloudflare-recovery",
+            "aws-congestion"
+          ],
+          "gold": [
+            "mint-mitigation"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        }
+      ]
+    },
+    "hybrid": {
+      "recall_at_5": 0.96875,
+      "mrr": 0.84583,
+      "results": [
+        {
+          "id": "cf-extent",
+          "group": "public",
+          "picked": [
+            "cloudflare-impact",
+            "cloudflare-recovery",
+            "aws-impact",
+            "noise-cloudflare",
+            "birch-failover"
+          ],
+          "gold": [
+            "cloudflare-impact"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "cf-revert",
+          "group": "public",
+          "picked": [
+            "cloudflare-impact",
+            "larch-upstream",
+            "cloudflare-recovery",
+            "noise-cloudflare",
+            "larch-prior"
+          ],
+          "gold": [
+            "cloudflare-recovery"
+          ],
+          "recall": 1.0,
+          "rr": 0.3333333333333333
+        },
+        {
+          "id": "cf-time",
+          "group": "public",
+          "picked": [
+            "cloudflare-impact",
+            "noise-cloudflare",
+            "mint-mitigation",
+            "noise-mint",
+            "aws-impact"
+          ],
+          "gold": [
+            "cloudflare-impact"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "aws-cause",
+          "group": "public",
+          "picked": [
+            "aws-congestion",
+            "aws-observability",
+            "noise-mint",
+            "delta-notification",
+            "noise-ec2"
+          ],
+          "gold": [
+            "aws-congestion"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "aws-retry",
+          "group": "public",
+          "picked": [
+            "aws-congestion",
+            "elm-rollout",
+            "birch-failover",
+            "aws-impact",
+            "cloudflare-recovery"
+          ],
+          "gold": [
+            "aws-congestion"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "aws-logs",
+          "group": "public",
+          "picked": [
+            "elm-rollout",
+            "noise-aws-canary",
+            "birch-failover",
+            "aws-congestion",
+            "aws-observability"
+          ],
+          "gold": [
+            "aws-observability"
+          ],
+          "recall": 1.0,
+          "rr": 0.2
+        },
+        {
+          "id": "aws-running",
+          "group": "public",
+          "picked": [
+            "aws-impact",
+            "mint-mitigation",
+            "noise-mint",
+            "cloudflare-recovery"
+          ],
+          "gold": [
+            "aws-impact"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "aws-chain",
+          "group": "public",
+          "picked": [
+            "aws-observability",
+            "cloudflare-recovery",
+            "noise-cloudflare",
+            "cloudflare-impact",
+            "noise-elm"
+          ],
+          "gold": [
+            "aws-congestion",
+            "aws-observability"
+          ],
+          "recall": 0.5,
+          "rr": 1.0
+        },
+        {
+          "id": "elm-release",
+          "group": "paraphrased",
+          "picked": [
+            "elm-upstream",
+            "elm-rollout",
+            "noise-mint",
+            "noise-elm",
+            "mint-mitigation"
+          ],
+          "gold": [
+            "elm-rollout"
+          ],
+          "recall": 1.0,
+          "rr": 0.5
+        },
+        {
+          "id": "elm-chain",
+          "group": "paraphrased",
+          "picked": [
+            "elm-upstream",
+            "elm-rollout",
+            "noise-elm",
+            "cloudflare-recovery",
+            "delta-notification"
+          ],
+          "gold": [
+            "elm-rollout",
+            "elm-upstream"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "birch-pause",
+          "group": "paraphrased",
+          "picked": [
+            "birch-failover",
+            "noise-birch",
+            "cloudflare-impact",
+            "larch-prior",
+            "noise-aws-canary"
+          ],
+          "gold": [
+            "birch-failover"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "mint-before",
+          "group": "paraphrased",
+          "picked": [
+            "mint-mitigation",
+            "noise-mint",
+            "aws-observability",
+            "cloudflare-recovery",
+            "noise-aws-canary"
+          ],
+          "gold": [
+            "mint-mitigation"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "delta-backup",
+          "group": "paraphrased",
+          "picked": [
+            "noise-delta",
+            "delta-notification",
+            "birch-failover",
+            "noise-elm",
+            "elm-rollout"
+          ],
+          "gold": [
+            "delta-notification"
+          ],
+          "recall": 1.0,
+          "rr": 0.5
+        },
+        {
+          "id": "larch-release",
+          "group": "paraphrased",
+          "picked": [
+            "larch-change",
+            "larch-upstream",
+            "mint-mitigation",
+            "noise-mint",
+            "noise-elm"
+          ],
+          "gold": [
+            "larch-change"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "larch-chain",
+          "group": "paraphrased",
+          "picked": [
+            "larch-upstream",
+            "larch-change",
+            "larch-prior",
+            "noise-mint",
+            "noise-elm"
+          ],
+          "gold": [
+            "larch-change",
+            "larch-prior",
+            "larch-upstream"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "mint-finish",
+          "group": "paraphrased",
+          "picked": [
+            "mint-mitigation",
+            "noise-mint",
+            "noise-birch",
+            "cloudflare-recovery",
+            "aws-congestion"
+          ],
+          "gold": [
+            "mint-mitigation"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        }
+      ]
+    },
+    "graph": {
+      "recall_at_5": 0.96875,
+      "mrr": 0.84583,
+      "results": [
+        {
+          "id": "cf-extent",
+          "group": "public",
+          "picked": [
+            "cloudflare-impact",
+            "cloudflare-recovery",
+            "aws-impact",
+            "noise-cloudflare",
+            "birch-failover"
+          ],
+          "gold": [
+            "cloudflare-impact"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "cf-revert",
+          "group": "public",
+          "picked": [
+            "cloudflare-impact",
+            "larch-upstream",
+            "cloudflare-recovery",
+            "noise-cloudflare",
+            "larch-prior"
+          ],
+          "gold": [
+            "cloudflare-recovery"
+          ],
+          "recall": 1.0,
+          "rr": 0.3333333333333333
+        },
+        {
+          "id": "cf-time",
+          "group": "public",
+          "picked": [
+            "cloudflare-impact",
+            "noise-cloudflare",
+            "mint-mitigation",
+            "noise-mint",
+            "aws-impact"
+          ],
+          "gold": [
+            "cloudflare-impact"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "aws-cause",
+          "group": "public",
+          "picked": [
+            "aws-congestion",
+            "aws-observability",
+            "noise-mint",
+            "delta-notification",
+            "noise-ec2"
+          ],
+          "gold": [
+            "aws-congestion"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "aws-retry",
+          "group": "public",
+          "picked": [
+            "aws-congestion",
+            "elm-rollout",
+            "birch-failover",
+            "aws-impact",
+            "cloudflare-recovery"
+          ],
+          "gold": [
+            "aws-congestion"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "aws-logs",
+          "group": "public",
+          "picked": [
+            "elm-rollout",
+            "noise-aws-canary",
+            "birch-failover",
+            "aws-congestion",
+            "aws-observability"
+          ],
+          "gold": [
+            "aws-observability"
+          ],
+          "recall": 1.0,
+          "rr": 0.2
+        },
+        {
+          "id": "aws-running",
+          "group": "public",
+          "picked": [
+            "aws-impact",
+            "mint-mitigation",
+            "noise-mint",
+            "cloudflare-recovery"
+          ],
+          "gold": [
+            "aws-impact"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "aws-chain",
+          "group": "public",
+          "picked": [
+            "aws-observability",
+            "cloudflare-recovery",
+            "noise-cloudflare",
+            "cloudflare-impact",
+            "noise-elm"
+          ],
+          "gold": [
+            "aws-congestion",
+            "aws-observability"
+          ],
+          "recall": 0.5,
+          "rr": 1.0
+        },
+        {
+          "id": "elm-release",
+          "group": "paraphrased",
+          "picked": [
+            "elm-upstream",
+            "elm-rollout",
+            "noise-mint",
+            "noise-elm",
+            "mint-mitigation"
+          ],
+          "gold": [
+            "elm-rollout"
+          ],
+          "recall": 1.0,
+          "rr": 0.5
+        },
+        {
+          "id": "elm-chain",
+          "group": "paraphrased",
+          "picked": [
+            "elm-upstream",
+            "elm-rollout",
+            "noise-elm",
+            "cloudflare-recovery",
+            "delta-notification"
+          ],
+          "gold": [
+            "elm-rollout",
+            "elm-upstream"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "birch-pause",
+          "group": "paraphrased",
+          "picked": [
+            "birch-failover",
+            "noise-birch",
+            "cloudflare-impact",
+            "larch-prior",
+            "noise-aws-canary"
+          ],
+          "gold": [
+            "birch-failover"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "mint-before",
+          "group": "paraphrased",
+          "picked": [
+            "mint-mitigation",
+            "noise-mint",
+            "aws-observability",
+            "cloudflare-recovery",
+            "noise-aws-canary"
+          ],
+          "gold": [
+            "mint-mitigation"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "delta-backup",
+          "group": "paraphrased",
+          "picked": [
+            "noise-delta",
+            "delta-notification",
+            "birch-failover",
+            "noise-elm",
+            "elm-rollout"
+          ],
+          "gold": [
+            "delta-notification"
+          ],
+          "recall": 1.0,
+          "rr": 0.5
+        },
+        {
+          "id": "larch-release",
+          "group": "paraphrased",
+          "picked": [
+            "larch-change",
+            "larch-upstream",
+            "larch-prior",
+            "mint-mitigation",
+            "noise-mint"
+          ],
+          "gold": [
+            "larch-change"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "larch-chain",
+          "group": "paraphrased",
+          "picked": [
+            "larch-change",
+            "larch-upstream",
+            "larch-prior",
+            "noise-mint",
+            "noise-elm"
+          ],
+          "gold": [
+            "larch-change",
+            "larch-prior",
+            "larch-upstream"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "mint-finish",
+          "group": "paraphrased",
+          "picked": [
+            "mint-mitigation",
+            "noise-mint",
+            "noise-birch",
+            "cloudflare-recovery",
+            "aws-congestion"
+          ],
+          "gold": [
+            "mint-mitigation"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        }
+      ]
+    },
+    "minilm": {
+      "recall_at_5": 1.0,
+      "mrr": 0.95833,
+      "results": [
+        {
+          "id": "cf-extent",
+          "group": "public",
+          "picked": [
+            "cloudflare-impact",
+            "aws-congestion",
+            "cloudflare-recovery",
+            "noise-cloudflare",
+            "aws-observability"
+          ],
+          "gold": [
+            "cloudflare-impact"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "cf-revert",
+          "group": "public",
+          "picked": [
+            "cloudflare-recovery",
+            "noise-cloudflare",
+            "cloudflare-impact",
+            "delta-notification",
+            "elm-rollout"
+          ],
+          "gold": [
+            "cloudflare-recovery"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "cf-time",
+          "group": "public",
+          "picked": [
+            "cloudflare-impact",
+            "noise-cloudflare",
+            "aws-congestion",
+            "aws-impact",
+            "noise-aws-canary"
+          ],
+          "gold": [
+            "cloudflare-impact"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "aws-cause",
+          "group": "public",
+          "picked": [
+            "aws-congestion",
+            "aws-impact",
+            "aws-observability",
+            "noise-ec2",
+            "cloudflare-impact"
+          ],
+          "gold": [
+            "aws-congestion"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "aws-retry",
+          "group": "public",
+          "picked": [
+            "aws-congestion",
+            "aws-observability",
+            "noise-aws-canary",
+            "delta-notification",
+            "cloudflare-impact"
+          ],
+          "gold": [
+            "aws-congestion"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "aws-logs",
+          "group": "public",
+          "picked": [
+            "aws-observability",
+            "noise-aws-canary",
+            "aws-impact",
+            "aws-congestion",
+            "cloudflare-recovery"
+          ],
+          "gold": [
+            "aws-observability"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "aws-running",
+          "group": "public",
+          "picked": [
+            "noise-cloudflare",
+            "noise-aws-canary",
+            "aws-impact",
+            "cloudflare-impact",
+            "aws-congestion"
+          ],
+          "gold": [
+            "aws-impact"
+          ],
+          "recall": 1.0,
+          "rr": 0.3333333333333333
+        },
+        {
+          "id": "aws-chain",
+          "group": "public",
+          "picked": [
+            "aws-observability",
+            "aws-congestion",
+            "noise-aws-canary",
+            "cloudflare-impact",
+            "aws-impact"
+          ],
+          "gold": [
+            "aws-congestion",
+            "aws-observability"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "elm-release",
+          "group": "paraphrased",
+          "picked": [
+            "elm-rollout",
+            "elm-upstream",
+            "noise-elm",
+            "delta-notification",
+            "noise-mint"
+          ],
+          "gold": [
+            "elm-rollout"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "elm-chain",
+          "group": "paraphrased",
+          "picked": [
+            "elm-upstream",
+            "elm-rollout",
+            "noise-elm",
+            "cloudflare-recovery",
+            "larch-change"
+          ],
+          "gold": [
+            "elm-rollout",
+            "elm-upstream"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "birch-pause",
+          "group": "paraphrased",
+          "picked": [
+            "birch-failover",
+            "noise-birch",
+            "elm-upstream",
+            "larch-prior",
+            "noise-mint"
+          ],
+          "gold": [
+            "birch-failover"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "mint-before",
+          "group": "paraphrased",
+          "picked": [
+            "mint-mitigation",
+            "noise-mint",
+            "cloudflare-recovery",
+            "delta-notification",
+            "noise-elm"
+          ],
+          "gold": [
+            "mint-mitigation"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "delta-backup",
+          "group": "paraphrased",
+          "picked": [
+            "delta-notification",
+            "noise-delta",
+            "larch-prior",
+            "aws-observability",
+            "cloudflare-recovery"
+          ],
+          "gold": [
+            "delta-notification"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "larch-release",
+          "group": "paraphrased",
+          "picked": [
+            "larch-change",
+            "larch-upstream",
+            "noise-elm",
+            "birch-failover",
+            "aws-impact"
+          ],
+          "gold": [
+            "larch-change"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "larch-chain",
+          "group": "paraphrased",
+          "picked": [
+            "larch-change",
+            "larch-upstream",
+            "birch-failover",
+            "larch-prior",
+            "noise-birch"
+          ],
+          "gold": [
+            "larch-change",
+            "larch-prior",
+            "larch-upstream"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "mint-finish",
+          "group": "paraphrased",
+          "picked": [
+            "mint-mitigation",
+            "noise-mint",
+            "birch-failover",
+            "delta-notification",
+            "noise-delta"
+          ],
+          "gold": [
+            "mint-mitigation"
+          ],
+          "recall": 1.0,
+          "rr": 1.0
+        }
+      ]
+    }
+  },
+  "model_sha256": "4278337fd0ff3c68bfb6291042cad8ab363e1d9fbc43dcb499fe91c871902474"
+}

@@ -1,0 +1,10 @@
+{$TRACEGRAPH_DOMAIN} {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+	}
+	@metrics path /metrics
+	respond @metrics 404
+	reverse_proxy 127.0.0.1:8000
+}

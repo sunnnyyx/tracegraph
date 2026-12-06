@@ -1,0 +1,13 @@
+.venv/
+.state/
+.env
+__pycache__/
+*.py[cod]
+backups/
+*.backup
+.coverage
+.coverage.*
+.hypothesis/
+.mypy_cache/
+.ruff_cache/
+.venv-*/

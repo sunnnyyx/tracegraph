@@ -1,0 +1,1293 @@
+{
+  "version": "synthetic-v1",
+  "cases": [
+    {
+      "id": "payments-direct",
+      "category": "direct",
+      "question": "Which deployment preceded the errors in incident payments-inc101?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "answered",
+      "expected": [
+        {
+          "passage": {
+            "source": "payments.incident",
+            "effective_at": "2025-02-03T11:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "payments-inc101",
+            "deployment",
+            "rel-411"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "payments-multi-hop",
+      "category": "multi-hop",
+      "question": "Which deployment preceded errors in payments-inc101, and which earlier incident involved its dependency?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "answered",
+      "expected": [
+        {
+          "passage": {
+            "source": "payments.incident",
+            "effective_at": "2025-02-03T11:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "payments-inc101",
+            "deployment",
+            "rel-411"
+          ]
+        },
+        {
+          "passage": {
+            "source": "payments.incident",
+            "effective_at": "2025-02-03T11:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "payments-inc101",
+            "dependency",
+            "orion-pool"
+          ]
+        },
+        {
+          "passage": {
+            "source": "orion-pool.archive",
+            "effective_at": "2024-11-28T12:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "orion-pool",
+            "impact",
+            "river-delta"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "payments-temporal",
+      "category": "temporal",
+      "question": "Which deployment preceded errors in payments-inc101?",
+      "filters": {
+        "as_of": "2025-01-20T00:00:00Z"
+      },
+      "outcome": "answered",
+      "expected": [
+        {
+          "passage": {
+            "source": "payments.incident",
+            "effective_at": "2025-01-06T09:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "payments-inc101",
+            "deployment",
+            "rel-311"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "payments-conflict",
+      "category": "conflict",
+      "question": "What mitigation does runbook payments-recovery recommend?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "conflict",
+      "expected": [
+        {
+          "passage": {
+            "source": "payments.runbook",
+            "effective_at": "2025-01-06T09:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "payments-recovery",
+            "mitigation",
+            "reduce worker concurrency"
+          ]
+        },
+        {
+          "passage": {
+            "source": "payments.runbook-mirror",
+            "effective_at": "2025-01-06T09:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "payments-recovery",
+            "mitigation",
+            "pause scheduled reconciliation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "payments-alias",
+      "category": "alias",
+      "question": "What rollout shipped before payments-inc101 reported errors?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "answered",
+      "expected": [
+        {
+          "passage": {
+            "source": "payments.incident",
+            "effective_at": "2025-02-03T11:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "payments-inc101",
+            "deployment",
+            "rel-411"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "payments-insufficient",
+      "category": "insufficient",
+      "question": "Which deployment preceded errors in payments-inc901?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "insufficient_evidence",
+      "expected": []
+    },
+    {
+      "id": "catalog-direct",
+      "category": "direct",
+      "question": "Which deployment preceded the errors in incident catalog-inc102?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "answered",
+      "expected": [
+        {
+          "passage": {
+            "source": "catalog.incident",
+            "effective_at": "2025-02-03T11:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "catalog-inc102",
+            "deployment",
+            "rel-412"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "catalog-multi-hop",
+      "category": "multi-hop",
+      "question": "Which deployment preceded errors in catalog-inc102, and which earlier incident involved its dependency?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "answered",
+      "expected": [
+        {
+          "passage": {
+            "source": "catalog.incident",
+            "effective_at": "2025-02-03T11:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "catalog-inc102",
+            "deployment",
+            "rel-412"
+          ]
+        },
+        {
+          "passage": {
+            "source": "catalog.incident",
+            "effective_at": "2025-02-03T11:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "catalog-inc102",
+            "dependency",
+            "elm-cache"
+          ]
+        },
+        {
+          "passage": {
+            "source": "elm-cache.archive",
+            "effective_at": "2024-11-28T12:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "elm-cache",
+            "impact",
+            "frost-window"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "catalog-temporal",
+      "category": "temporal",
+      "question": "Which deployment preceded errors in catalog-inc102?",
+      "filters": {
+        "as_of": "2025-01-20T00:00:00Z"
+      },
+      "outcome": "answered",
+      "expected": [
+        {
+          "passage": {
+            "source": "catalog.incident",
+            "effective_at": "2025-01-06T09:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "catalog-inc102",
+            "deployment",
+            "rel-312"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "catalog-conflict",
+      "category": "conflict",
+      "question": "What mitigation does runbook catalog-recovery recommend?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "conflict",
+      "expected": [
+        {
+          "passage": {
+            "source": "catalog.runbook",
+            "effective_at": "2025-01-06T09:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "catalog-recovery",
+            "mitigation",
+            "reduce worker concurrency"
+          ]
+        },
+        {
+          "passage": {
+            "source": "catalog.runbook-mirror",
+            "effective_at": "2025-01-06T09:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "catalog-recovery",
+            "mitigation",
+            "pause scheduled reconciliation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "catalog-alias",
+      "category": "alias",
+      "question": "What rollout shipped before catalog-inc102 reported errors?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "answered",
+      "expected": [
+        {
+          "passage": {
+            "source": "catalog.incident",
+            "effective_at": "2025-02-03T11:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "catalog-inc102",
+            "deployment",
+            "rel-412"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "catalog-insufficient",
+      "category": "insufficient",
+      "question": "Which deployment preceded errors in catalog-inc902?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "insufficient_evidence",
+      "expected": []
+    },
+    {
+      "id": "fulfillment-direct",
+      "category": "direct",
+      "question": "Which deployment preceded the errors in incident fulfillment-inc103?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "answered",
+      "expected": [
+        {
+          "passage": {
+            "source": "fulfillment.incident",
+            "effective_at": "2025-02-03T11:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "fulfillment-inc103",
+            "deployment",
+            "rel-413"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fulfillment-multi-hop",
+      "category": "multi-hop",
+      "question": "Which deployment preceded errors in fulfillment-inc103, and which earlier incident involved its dependency?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "answered",
+      "expected": [
+        {
+          "passage": {
+            "source": "fulfillment.incident",
+            "effective_at": "2025-02-03T11:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "fulfillment-inc103",
+            "deployment",
+            "rel-413"
+          ]
+        },
+        {
+          "passage": {
+            "source": "fulfillment.incident",
+            "effective_at": "2025-02-03T11:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "fulfillment-inc103",
+            "dependency",
+            "cedar-queue"
+          ]
+        },
+        {
+          "passage": {
+            "source": "cedar-queue.archive",
+            "effective_at": "2024-11-28T12:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "cedar-queue",
+            "impact",
+            "saffron-ridge"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fulfillment-temporal",
+      "category": "temporal",
+      "question": "Which deployment preceded errors in fulfillment-inc103?",
+      "filters": {
+        "as_of": "2025-01-20T00:00:00Z"
+      },
+      "outcome": "answered",
+      "expected": [
+        {
+          "passage": {
+            "source": "fulfillment.incident",
+            "effective_at": "2025-01-06T09:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "fulfillment-inc103",
+            "deployment",
+            "rel-313"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fulfillment-conflict",
+      "category": "conflict",
+      "question": "What mitigation does runbook fulfillment-recovery recommend?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "conflict",
+      "expected": [
+        {
+          "passage": {
+            "source": "fulfillment.runbook",
+            "effective_at": "2025-01-06T09:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "fulfillment-recovery",
+            "mitigation",
+            "reduce worker concurrency"
+          ]
+        },
+        {
+          "passage": {
+            "source": "fulfillment.runbook-mirror",
+            "effective_at": "2025-01-06T09:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "fulfillment-recovery",
+            "mitigation",
+            "pause scheduled reconciliation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fulfillment-alias",
+      "category": "alias",
+      "question": "What rollout shipped before fulfillment-inc103 reported errors?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "answered",
+      "expected": [
+        {
+          "passage": {
+            "source": "fulfillment.incident",
+            "effective_at": "2025-02-03T11:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "fulfillment-inc103",
+            "deployment",
+            "rel-413"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fulfillment-insufficient",
+      "category": "insufficient",
+      "question": "Which deployment preceded errors in fulfillment-inc903?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "insufficient_evidence",
+      "expected": []
+    },
+    {
+      "id": "identity-direct",
+      "category": "direct",
+      "question": "Which deployment preceded the errors in incident identity-inc104?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "answered",
+      "expected": [
+        {
+          "passage": {
+            "source": "identity.incident",
+            "effective_at": "2025-02-03T11:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "identity-inc104",
+            "deployment",
+            "rel-414"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "identity-multi-hop",
+      "category": "multi-hop",
+      "question": "Which deployment preceded errors in identity-inc104, and which earlier incident involved its dependency?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "answered",
+      "expected": [
+        {
+          "passage": {
+            "source": "identity.incident",
+            "effective_at": "2025-02-03T11:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "identity-inc104",
+            "deployment",
+            "rel-414"
+          ]
+        },
+        {
+          "passage": {
+            "source": "identity.incident",
+            "effective_at": "2025-02-03T11:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "identity-inc104",
+            "dependency",
+            "kestrel-keys"
+          ]
+        },
+        {
+          "passage": {
+            "source": "kestrel-keys.archive",
+            "effective_at": "2024-11-28T12:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "kestrel-keys",
+            "impact",
+            "opal-crossing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "identity-temporal",
+      "category": "temporal",
+      "question": "Which deployment preceded errors in identity-inc104?",
+      "filters": {
+        "as_of": "2025-01-20T00:00:00Z"
+      },
+      "outcome": "answered",
+      "expected": [
+        {
+          "passage": {
+            "source": "identity.incident",
+            "effective_at": "2025-01-06T09:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "identity-inc104",
+            "deployment",
+            "rel-314"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "identity-conflict",
+      "category": "conflict",
+      "question": "What mitigation does runbook identity-recovery recommend?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "conflict",
+      "expected": [
+        {
+          "passage": {
+            "source": "identity.runbook",
+            "effective_at": "2025-01-06T09:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "identity-recovery",
+            "mitigation",
+            "reduce worker concurrency"
+          ]
+        },
+        {
+          "passage": {
+            "source": "identity.runbook-mirror",
+            "effective_at": "2025-01-06T09:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "identity-recovery",
+            "mitigation",
+            "pause scheduled reconciliation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "identity-alias",
+      "category": "alias",
+      "question": "What rollout shipped before identity-inc104 reported errors?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "answered",
+      "expected": [
+        {
+          "passage": {
+            "source": "identity.incident",
+            "effective_at": "2025-02-03T11:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "identity-inc104",
+            "deployment",
+            "rel-414"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "identity-insufficient",
+      "category": "insufficient",
+      "question": "Which deployment preceded errors in identity-inc904?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "insufficient_evidence",
+      "expected": []
+    },
+    {
+      "id": "search-direct",
+      "category": "direct",
+      "question": "Which deployment preceded the errors in incident search-inc105?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "answered",
+      "expected": [
+        {
+          "passage": {
+            "source": "search.incident",
+            "effective_at": "2025-02-03T11:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "search-inc105",
+            "deployment",
+            "rel-415"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "search-multi-hop",
+      "category": "multi-hop",
+      "question": "Which deployment preceded errors in search-inc105, and which earlier incident involved its dependency?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "answered",
+      "expected": [
+        {
+          "passage": {
+            "source": "search.incident",
+            "effective_at": "2025-02-03T11:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "search-inc105",
+            "deployment",
+            "rel-415"
+          ]
+        },
+        {
+          "passage": {
+            "source": "search.incident",
+            "effective_at": "2025-02-03T11:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "search-inc105",
+            "dependency",
+            "birch-index"
+          ]
+        },
+        {
+          "passage": {
+            "source": "birch-index.archive",
+            "effective_at": "2024-11-28T12:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "birch-index",
+            "impact",
+            "amber-harbor"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "search-temporal",
+      "category": "temporal",
+      "question": "Which deployment preceded errors in search-inc105?",
+      "filters": {
+        "as_of": "2025-01-20T00:00:00Z"
+      },
+      "outcome": "answered",
+      "expected": [
+        {
+          "passage": {
+            "source": "search.incident",
+            "effective_at": "2025-01-06T09:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "search-inc105",
+            "deployment",
+            "rel-315"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "search-conflict",
+      "category": "conflict",
+      "question": "What mitigation does runbook search-recovery recommend?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "conflict",
+      "expected": [
+        {
+          "passage": {
+            "source": "search.runbook",
+            "effective_at": "2025-01-06T09:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "search-recovery",
+            "mitigation",
+            "reduce worker concurrency"
+          ]
+        },
+        {
+          "passage": {
+            "source": "search.runbook-mirror",
+            "effective_at": "2025-01-06T09:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "search-recovery",
+            "mitigation",
+            "pause scheduled reconciliation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "search-alias",
+      "category": "alias",
+      "question": "What rollout shipped before search-inc105 reported errors?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "answered",
+      "expected": [
+        {
+          "passage": {
+            "source": "search.incident",
+            "effective_at": "2025-02-03T11:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "search-inc105",
+            "deployment",
+            "rel-415"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "search-insufficient",
+      "category": "insufficient",
+      "question": "Which deployment preceded errors in search-inc905?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "insufficient_evidence",
+      "expected": []
+    },
+    {
+      "id": "billing-direct",
+      "category": "direct",
+      "question": "Which deployment preceded the errors in incident billing-inc106?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "answered",
+      "expected": [
+        {
+          "passage": {
+            "source": "billing.incident",
+            "effective_at": "2025-02-03T11:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "billing-inc106",
+            "deployment",
+            "rel-416"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "billing-multi-hop",
+      "category": "multi-hop",
+      "question": "Which deployment preceded errors in billing-inc106, and which earlier incident involved its dependency?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "answered",
+      "expected": [
+        {
+          "passage": {
+            "source": "billing.incident",
+            "effective_at": "2025-02-03T11:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "billing-inc106",
+            "deployment",
+            "rel-416"
+          ]
+        },
+        {
+          "passage": {
+            "source": "billing.incident",
+            "effective_at": "2025-02-03T11:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "billing-inc106",
+            "dependency",
+            "lumen-ledger"
+          ]
+        },
+        {
+          "passage": {
+            "source": "lumen-ledger.archive",
+            "effective_at": "2024-11-28T12:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "lumen-ledger",
+            "impact",
+            "willow-pass"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "billing-temporal",
+      "category": "temporal",
+      "question": "Which deployment preceded errors in billing-inc106?",
+      "filters": {
+        "as_of": "2025-01-20T00:00:00Z"
+      },
+      "outcome": "answered",
+      "expected": [
+        {
+          "passage": {
+            "source": "billing.incident",
+            "effective_at": "2025-01-06T09:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "billing-inc106",
+            "deployment",
+            "rel-316"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "billing-conflict",
+      "category": "conflict",
+      "question": "What mitigation does runbook billing-recovery recommend?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "conflict",
+      "expected": [
+        {
+          "passage": {
+            "source": "billing.runbook",
+            "effective_at": "2025-01-06T09:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "billing-recovery",
+            "mitigation",
+            "reduce worker concurrency"
+          ]
+        },
+        {
+          "passage": {
+            "source": "billing.runbook-mirror",
+            "effective_at": "2025-01-06T09:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "billing-recovery",
+            "mitigation",
+            "pause scheduled reconciliation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "billing-alias",
+      "category": "alias",
+      "question": "What rollout shipped before billing-inc106 reported errors?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "answered",
+      "expected": [
+        {
+          "passage": {
+            "source": "billing.incident",
+            "effective_at": "2025-02-03T11:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "billing-inc106",
+            "deployment",
+            "rel-416"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "billing-insufficient",
+      "category": "insufficient",
+      "question": "Which deployment preceded errors in billing-inc906?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "insufficient_evidence",
+      "expected": []
+    },
+    {
+      "id": "messaging-direct",
+      "category": "direct",
+      "question": "Which deployment preceded the errors in incident messaging-inc107?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "answered",
+      "expected": [
+        {
+          "passage": {
+            "source": "messaging.incident",
+            "effective_at": "2025-02-03T11:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "messaging-inc107",
+            "deployment",
+            "rel-417"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "messaging-multi-hop",
+      "category": "multi-hop",
+      "question": "Which deployment preceded errors in messaging-inc107, and which earlier incident involved its dependency?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "answered",
+      "expected": [
+        {
+          "passage": {
+            "source": "messaging.incident",
+            "effective_at": "2025-02-03T11:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "messaging-inc107",
+            "deployment",
+            "rel-417"
+          ]
+        },
+        {
+          "passage": {
+            "source": "messaging.incident",
+            "effective_at": "2025-02-03T11:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "messaging-inc107",
+            "dependency",
+            "alder-router"
+          ]
+        },
+        {
+          "passage": {
+            "source": "alder-router.archive",
+            "effective_at": "2024-11-28T12:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "alder-router",
+            "impact",
+            "echo-shoal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "messaging-temporal",
+      "category": "temporal",
+      "question": "Which deployment preceded errors in messaging-inc107?",
+      "filters": {
+        "as_of": "2025-01-20T00:00:00Z"
+      },
+      "outcome": "answered",
+      "expected": [
+        {
+          "passage": {
+            "source": "messaging.incident",
+            "effective_at": "2025-01-06T09:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "messaging-inc107",
+            "deployment",
+            "rel-317"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "messaging-conflict",
+      "category": "conflict",
+      "question": "What mitigation does runbook messaging-recovery recommend?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "conflict",
+      "expected": [
+        {
+          "passage": {
+            "source": "messaging.runbook",
+            "effective_at": "2025-01-06T09:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "messaging-recovery",
+            "mitigation",
+            "reduce worker concurrency"
+          ]
+        },
+        {
+          "passage": {
+            "source": "messaging.runbook-mirror",
+            "effective_at": "2025-01-06T09:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "messaging-recovery",
+            "mitigation",
+            "pause scheduled reconciliation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "messaging-alias",
+      "category": "alias",
+      "question": "What rollout shipped before messaging-inc107 reported errors?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "answered",
+      "expected": [
+        {
+          "passage": {
+            "source": "messaging.incident",
+            "effective_at": "2025-02-03T11:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "messaging-inc107",
+            "deployment",
+            "rel-417"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "messaging-insufficient",
+      "category": "insufficient",
+      "question": "Which deployment preceded errors in messaging-inc907?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "insufficient_evidence",
+      "expected": []
+    },
+    {
+      "id": "inventory-direct",
+      "category": "direct",
+      "question": "Which deployment preceded the errors in incident inventory-inc108?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "answered",
+      "expected": [
+        {
+          "passage": {
+            "source": "inventory.incident",
+            "effective_at": "2025-02-03T11:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "inventory-inc108",
+            "deployment",
+            "rel-418"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inventory-multi-hop",
+      "category": "multi-hop",
+      "question": "Which deployment preceded errors in inventory-inc108, and which earlier incident involved its dependency?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "answered",
+      "expected": [
+        {
+          "passage": {
+            "source": "inventory.incident",
+            "effective_at": "2025-02-03T11:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "inventory-inc108",
+            "deployment",
+            "rel-418"
+          ]
+        },
+        {
+          "passage": {
+            "source": "inventory.incident",
+            "effective_at": "2025-02-03T11:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "inventory-inc108",
+            "dependency",
+            "maple-locks"
+          ]
+        },
+        {
+          "passage": {
+            "source": "maple-locks.archive",
+            "effective_at": "2024-11-28T12:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "maple-locks",
+            "impact",
+            "winter-arch"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inventory-temporal",
+      "category": "temporal",
+      "question": "Which deployment preceded errors in inventory-inc108?",
+      "filters": {
+        "as_of": "2025-01-20T00:00:00Z"
+      },
+      "outcome": "answered",
+      "expected": [
+        {
+          "passage": {
+            "source": "inventory.incident",
+            "effective_at": "2025-01-06T09:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "inventory-inc108",
+            "deployment",
+            "rel-318"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inventory-conflict",
+      "category": "conflict",
+      "question": "What mitigation does runbook inventory-recovery recommend?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "conflict",
+      "expected": [
+        {
+          "passage": {
+            "source": "inventory.runbook",
+            "effective_at": "2025-01-06T09:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "inventory-recovery",
+            "mitigation",
+            "reduce worker concurrency"
+          ]
+        },
+        {
+          "passage": {
+            "source": "inventory.runbook-mirror",
+            "effective_at": "2025-01-06T09:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "inventory-recovery",
+            "mitigation",
+            "pause scheduled reconciliation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inventory-alias",
+      "category": "alias",
+      "question": "What rollout shipped before inventory-inc108 reported errors?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "answered",
+      "expected": [
+        {
+          "passage": {
+            "source": "inventory.incident",
+            "effective_at": "2025-02-03T11:00:00Z",
+            "ordinal": 0
+          },
+          "fact": [
+            "inventory-inc108",
+            "deployment",
+            "rel-418"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inventory-insufficient",
+      "category": "insufficient",
+      "question": "Which deployment preceded errors in inventory-inc908?",
+      "filters": {
+        "as_of": "2025-03-01T00:00:00Z"
+      },
+      "outcome": "insufficient_evidence",
+      "expected": []
+    }
+  ]
+}

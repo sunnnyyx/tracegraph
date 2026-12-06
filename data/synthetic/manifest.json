@@ -1,0 +1,514 @@
+[
+  {
+    "file": "payments.incident-initial.md",
+    "source": "payments.incident",
+    "title": "payments-inc101 preliminary timeline",
+    "service": "payments",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "payments.incident-corrected.md",
+    "source": "payments.incident",
+    "title": "payments-inc101 timeline and correction",
+    "service": "payments",
+    "effective_at": "2025-02-03T11:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "orion-pool.archive-timeline.md",
+    "source": "orion-pool.archive",
+    "title": "river-delta archive extract",
+    "service": "payments",
+    "effective_at": "2024-11-28T12:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "payments.runbook-primary.md",
+    "source": "payments.runbook",
+    "title": "payments-recovery operator handbook",
+    "service": "payments",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "payments.runbook-mirror-field.md",
+    "source": "payments.runbook-mirror",
+    "title": "payments-recovery field notes",
+    "service": "payments",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "payments.alerts-notes.md",
+    "source": "payments.alerts",
+    "title": "payments-inc101 alerts notes",
+    "service": "payments",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "payments.handoff-notes.md",
+    "source": "payments.handoff",
+    "title": "payments-inc101 handoff notes",
+    "service": "payments",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "payments.release-notes.md",
+    "source": "payments.release",
+    "title": "payments-inc101 release notes",
+    "service": "payments",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "catalog.incident-initial.md",
+    "source": "catalog.incident",
+    "title": "catalog-inc102 preliminary timeline",
+    "service": "catalog",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "catalog.incident-corrected.md",
+    "source": "catalog.incident",
+    "title": "catalog-inc102 timeline and correction",
+    "service": "catalog",
+    "effective_at": "2025-02-03T11:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "elm-cache.archive-timeline.md",
+    "source": "elm-cache.archive",
+    "title": "frost-window archive extract",
+    "service": "catalog",
+    "effective_at": "2024-11-28T12:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "catalog.runbook-primary.md",
+    "source": "catalog.runbook",
+    "title": "catalog-recovery operator handbook",
+    "service": "catalog",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "catalog.runbook-mirror-field.md",
+    "source": "catalog.runbook-mirror",
+    "title": "catalog-recovery field notes",
+    "service": "catalog",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "catalog.alerts-notes.md",
+    "source": "catalog.alerts",
+    "title": "catalog-inc102 alerts notes",
+    "service": "catalog",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "catalog.handoff-notes.md",
+    "source": "catalog.handoff",
+    "title": "catalog-inc102 handoff notes",
+    "service": "catalog",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "catalog.release-notes.md",
+    "source": "catalog.release",
+    "title": "catalog-inc102 release notes",
+    "service": "catalog",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "fulfillment.incident-initial.md",
+    "source": "fulfillment.incident",
+    "title": "fulfillment-inc103 preliminary timeline",
+    "service": "fulfillment",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "fulfillment.incident-corrected.md",
+    "source": "fulfillment.incident",
+    "title": "fulfillment-inc103 timeline and correction",
+    "service": "fulfillment",
+    "effective_at": "2025-02-03T11:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "cedar-queue.archive-timeline.md",
+    "source": "cedar-queue.archive",
+    "title": "saffron-ridge archive extract",
+    "service": "fulfillment",
+    "effective_at": "2024-11-28T12:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "fulfillment.runbook-primary.md",
+    "source": "fulfillment.runbook",
+    "title": "fulfillment-recovery operator handbook",
+    "service": "fulfillment",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "fulfillment.runbook-mirror-field.md",
+    "source": "fulfillment.runbook-mirror",
+    "title": "fulfillment-recovery field notes",
+    "service": "fulfillment",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "fulfillment.alerts-notes.md",
+    "source": "fulfillment.alerts",
+    "title": "fulfillment-inc103 alerts notes",
+    "service": "fulfillment",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "fulfillment.handoff-notes.md",
+    "source": "fulfillment.handoff",
+    "title": "fulfillment-inc103 handoff notes",
+    "service": "fulfillment",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "fulfillment.release-notes.md",
+    "source": "fulfillment.release",
+    "title": "fulfillment-inc103 release notes",
+    "service": "fulfillment",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "identity.incident-initial.md",
+    "source": "identity.incident",
+    "title": "identity-inc104 preliminary timeline",
+    "service": "identity",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "identity.incident-corrected.md",
+    "source": "identity.incident",
+    "title": "identity-inc104 timeline and correction",
+    "service": "identity",
+    "effective_at": "2025-02-03T11:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "kestrel-keys.archive-timeline.md",
+    "source": "kestrel-keys.archive",
+    "title": "opal-crossing archive extract",
+    "service": "identity",
+    "effective_at": "2024-11-28T12:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "identity.runbook-primary.md",
+    "source": "identity.runbook",
+    "title": "identity-recovery operator handbook",
+    "service": "identity",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "identity.runbook-mirror-field.md",
+    "source": "identity.runbook-mirror",
+    "title": "identity-recovery field notes",
+    "service": "identity",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "identity.alerts-notes.md",
+    "source": "identity.alerts",
+    "title": "identity-inc104 alerts notes",
+    "service": "identity",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "identity.handoff-notes.md",
+    "source": "identity.handoff",
+    "title": "identity-inc104 handoff notes",
+    "service": "identity",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "identity.release-notes.md",
+    "source": "identity.release",
+    "title": "identity-inc104 release notes",
+    "service": "identity",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "search.incident-initial.md",
+    "source": "search.incident",
+    "title": "search-inc105 preliminary timeline",
+    "service": "search",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "search.incident-corrected.md",
+    "source": "search.incident",
+    "title": "search-inc105 timeline and correction",
+    "service": "search",
+    "effective_at": "2025-02-03T11:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "birch-index.archive-timeline.md",
+    "source": "birch-index.archive",
+    "title": "amber-harbor archive extract",
+    "service": "search",
+    "effective_at": "2024-11-28T12:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "search.runbook-primary.md",
+    "source": "search.runbook",
+    "title": "search-recovery operator handbook",
+    "service": "search",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "search.runbook-mirror-field.md",
+    "source": "search.runbook-mirror",
+    "title": "search-recovery field notes",
+    "service": "search",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "search.alerts-notes.md",
+    "source": "search.alerts",
+    "title": "search-inc105 alerts notes",
+    "service": "search",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "search.handoff-notes.md",
+    "source": "search.handoff",
+    "title": "search-inc105 handoff notes",
+    "service": "search",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "search.release-notes.md",
+    "source": "search.release",
+    "title": "search-inc105 release notes",
+    "service": "search",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "billing.incident-initial.md",
+    "source": "billing.incident",
+    "title": "billing-inc106 preliminary timeline",
+    "service": "billing",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "billing.incident-corrected.md",
+    "source": "billing.incident",
+    "title": "billing-inc106 timeline and correction",
+    "service": "billing",
+    "effective_at": "2025-02-03T11:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "lumen-ledger.archive-timeline.md",
+    "source": "lumen-ledger.archive",
+    "title": "willow-pass archive extract",
+    "service": "billing",
+    "effective_at": "2024-11-28T12:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "billing.runbook-primary.md",
+    "source": "billing.runbook",
+    "title": "billing-recovery operator handbook",
+    "service": "billing",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "billing.runbook-mirror-field.md",
+    "source": "billing.runbook-mirror",
+    "title": "billing-recovery field notes",
+    "service": "billing",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "billing.alerts-notes.md",
+    "source": "billing.alerts",
+    "title": "billing-inc106 alerts notes",
+    "service": "billing",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "billing.handoff-notes.md",
+    "source": "billing.handoff",
+    "title": "billing-inc106 handoff notes",
+    "service": "billing",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "billing.release-notes.md",
+    "source": "billing.release",
+    "title": "billing-inc106 release notes",
+    "service": "billing",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "messaging.incident-initial.md",
+    "source": "messaging.incident",
+    "title": "messaging-inc107 preliminary timeline",
+    "service": "messaging",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "messaging.incident-corrected.md",
+    "source": "messaging.incident",
+    "title": "messaging-inc107 timeline and correction",
+    "service": "messaging",
+    "effective_at": "2025-02-03T11:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "alder-router.archive-timeline.md",
+    "source": "alder-router.archive",
+    "title": "echo-shoal archive extract",
+    "service": "messaging",
+    "effective_at": "2024-11-28T12:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "messaging.runbook-primary.md",
+    "source": "messaging.runbook",
+    "title": "messaging-recovery operator handbook",
+    "service": "messaging",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "messaging.runbook-mirror-field.md",
+    "source": "messaging.runbook-mirror",
+    "title": "messaging-recovery field notes",
+    "service": "messaging",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "messaging.alerts-notes.md",
+    "source": "messaging.alerts",
+    "title": "messaging-inc107 alerts notes",
+    "service": "messaging",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "messaging.handoff-notes.md",
+    "source": "messaging.handoff",
+    "title": "messaging-inc107 handoff notes",
+    "service": "messaging",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "messaging.release-notes.md",
+    "source": "messaging.release",
+    "title": "messaging-inc107 release notes",
+    "service": "messaging",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "inventory.incident-initial.md",
+    "source": "inventory.incident",
+    "title": "inventory-inc108 preliminary timeline",
+    "service": "inventory",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "inventory.incident-corrected.md",
+    "source": "inventory.incident",
+    "title": "inventory-inc108 timeline and correction",
+    "service": "inventory",
+    "effective_at": "2025-02-03T11:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "maple-locks.archive-timeline.md",
+    "source": "maple-locks.archive",
+    "title": "winter-arch archive extract",
+    "service": "inventory",
+    "effective_at": "2024-11-28T12:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "inventory.runbook-primary.md",
+    "source": "inventory.runbook",
+    "title": "inventory-recovery operator handbook",
+    "service": "inventory",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "inventory.runbook-mirror-field.md",
+    "source": "inventory.runbook-mirror",
+    "title": "inventory-recovery field notes",
+    "service": "inventory",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "inventory.alerts-notes.md",
+    "source": "inventory.alerts",
+    "title": "inventory-inc108 alerts notes",
+    "service": "inventory",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "inventory.handoff-notes.md",
+    "source": "inventory.handoff",
+    "title": "inventory-inc108 handoff notes",
+    "service": "inventory",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  },
+  {
+    "file": "inventory.release-notes.md",
+    "source": "inventory.release",
+    "title": "inventory-inc108 release notes",
+    "service": "inventory",
+    "effective_at": "2025-01-06T09:00:00Z",
+    "synthetic": true
+  }
+]

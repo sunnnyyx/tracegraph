@@ -1,0 +1,299 @@
+"""HTTP API with request limits and workspace-aware authorization."""
+import logging
+import sqlite3
+import time
+from contextlib import asynccontextmanager
+from pathlib import Path
+from threading import Lock
+from typing import Annotated, Literal
+
+from fastapi import APIRouter, Depends, FastAPI, File, Form, Request, UploadFile
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from pydantic import BaseModel, ConfigDict, Field
+from starlette.exceptions import HTTPException
+
+from . import evaluation, ingest
+from .auth import Actor, authenticate, authorize, identities
+from .operations import Metrics, RateLimits, read_only, setting
+from .query import Question, feedback, investigate, query_result, search
+from .store import MAX_UPLOAD, Problem, Store, data_dir, new_id
+
+LOG = logging.getLogger("tracegraph.api")
+bearer = HTTPBearer(auto_error=False)
+api = APIRouter(prefix="/api/v1")
+eval_lock = Lock()
+
+
+@asynccontextmanager
+async def lifespan(app):
+    app.state.actors = identities()
+    app.state.read_only = read_only()
+    app.state.search_limit = setting("TRACEGRAPH_SEARCH_PER_MINUTE", 60)
+    app.state.query_limit = setting("TRACEGRAPH_QUERY_PER_MINUTE", 30)
+    app.state.auth_limit = setting("TRACEGRAPH_AUTH_FAILURES_PER_MINUTE", 15)
+    app.state.rate_limits = RateLimits()
+    app.state.metrics = Metrics()
+    app.state.stores = {
+        workspace: Store(data_dir(), workspace) for workspace in {actor.workspace for actor in app.state.actors}
+    }
+    for store in app.state.stores.values():
+        store.migrate()
+    yield
+
+
+app = FastAPI(title="TraceGraph", version="1.0.0", lifespan=lifespan)
+web = Path(__file__).with_name("web")
+app.mount("/assets", StaticFiles(directory=web / "assets"), name="web-assets")
+
+
+@app.get("/", include_in_schema=False)
+def investigation_ui():
+    return FileResponse(web / "index.html", headers={
+        "Content-Security-Policy": "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+        "Referrer-Policy": "no-referrer",
+        "X-Content-Type-Options": "nosniff",
+    })
+
+
+def error_response(request, status, code, message):
+    headers = {"WWW-Authenticate": "Bearer"} if status == 401 else {}
+    return JSONResponse(
+        {"error": {"code": code, "message": message}, "request_id": request.state.request_id},
+        status_code=status, headers=headers,
+    )
+
+
+@app.middleware("http")
+async def request_data(request, call_next):
+    request.state.request_id = new_id()
+    start = time.perf_counter()
+    try:
+        if request.app.state.read_only and (
+            request.method in {"PUT", "PATCH", "DELETE"} or (
+                request.method == "POST" and request.url.path not in {"/api/v1/search", "/api/v1/queries"}
+            )
+        ):
+            raise Problem(403, "read_only", "This workspace is in read-only mode.")
+        if request.method == "POST":
+            declared = request.headers.get("content-length", "")
+            limit = MAX_UPLOAD + 32_768 if request.url.path.endswith("/documents") else 16_384
+            if request.headers.get("transfer-encoding") or not declared.isascii() or not declared.isdecimal() or len(declared) > 10:
+                raise Problem(411, "length_required", "Send a valid Content-Length header.")
+            if int(declared) > limit:
+                raise Problem(413, "body_limit", "The request body is too large.")
+        response = await call_next(request)
+    except Problem as error:
+        response = error_response(request, error.status, error.code, str(error))
+    except Exception as error:
+        LOG.error("event=request_error request=%s type=%s", request.state.request_id, type(error).__name__)
+        response = error_response(request, 500, "internal_error", "The request could not be completed.")
+    response.headers["X-Request-ID"] = request.state.request_id
+    if response.status_code == 429:
+        response.headers["Retry-After"] = "60"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    if request.url.scheme == "https":
+        response.headers["Strict-Transport-Security"] = "max-age=31536000"
+    if request.url.path.startswith("/api/") or request.url.path == "/metrics":
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
+    route = getattr(request.scope.get("route"), "path", "unmatched")
+    elapsed = time.perf_counter() - start
+    request.app.state.metrics.observe(route, response.status_code, elapsed)
+    LOG.info("HTTP request", extra={"fields": {
+        "event": "http_request", "request_id": request.state.request_id, "method": request.method,
+        "route": route, "status": response.status_code, "elapsed_ms": round(elapsed * 1000, 2),
+    }})
+    return response
+
+
+@app.exception_handler(Problem)
+async def handle_problem(request, error):
+    return error_response(request, error.status, error.code, str(error))
+
+
+@app.exception_handler(RequestValidationError)
+async def handle_validation(request, _):
+    return error_response(request, 422, "invalid_input", "Check the request fields against the API schema.")
+
+
+@app.exception_handler(HTTPException)
+async def handle_http(request, error):
+    return error_response(request, error.status_code, "http_error", "The requested operation is unavailable.")
+
+
+@app.exception_handler(sqlite3.OperationalError)
+async def handle_storage(request, error):
+    LOG.warning("event=storage_error request=%s type=%s", request.state.request_id, type(error).__name__)
+    return error_response(request, 503, "storage_unavailable", "The local store is temporarily unavailable.")
+
+
+def current_actor(request: Request, credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]):
+    state = request.app.state
+    address = request.client.host if request.client else "unknown"
+    key = ("auth", address)
+    state.rate_limits.count(key, state.auth_limit, record=False)
+    try:
+        return authenticate(state.actors, credentials.credentials if credentials else None)
+    except Problem:
+        state.rate_limits.count(key, state.auth_limit, record=True)
+        raise
+
+
+Principal = Annotated[Actor, Depends(current_actor)]
+
+
+def store_for(request, actor):
+    return request.app.state.stores[actor.workspace]
+
+
+def limit_investigation(request: Request, actor: Actor, operation: str, limit: int) -> None:
+    request.app.state.rate_limits.count((operation, actor.workspace, actor.name), limit, record=True)
+
+
+@app.get("/metrics", include_in_schema=False)
+def metrics(request: Request, actor: Principal):
+    authorize(actor, admin=True)
+    return PlainTextResponse(request.app.state.metrics.render(), media_type="text/plain; version=0.0.4")
+
+
+class Payload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class QueryInput(Payload):
+    workspace: str = Field(min_length=1, max_length=64)
+    question: str = Field(min_length=3, max_length=500)
+    mode: Literal["keyword", "vector", "hybrid", "graph"] = "graph"
+    as_of: str | None = Field(None, max_length=40)
+    start: str | None = Field(None, max_length=40)
+    end: str | None = Field(None, max_length=40)
+    service: str | None = Field(None, max_length=64)
+    k: int = Field(5, ge=1, le=10, strict=True)
+    budget: int = Field(1100, ge=100, le=2000, strict=True)
+
+
+class SearchInput(QueryInput):
+    mode: Literal["keyword", "vector", "hybrid", "graph"] = "hybrid"
+
+
+class FeedbackInput(Payload):
+    label: Literal["helpful", "incomplete", "unsupported"]
+    note: str | None = Field(None, max_length=500)
+
+
+class EvaluationInput(Payload):
+    k: Literal[3, 5, 8] = 5
+
+
+@api.get("/me")
+def identity(request: Request, actor: Principal):
+    profile = {"name": actor.name, "workspace": actor.workspace, "role": actor.role}
+    return {**profile, "read_only": True} if request.app.state.read_only else profile
+
+
+@api.get("/health/live")
+def live():
+    return {"status": "alive"}
+
+
+@api.get("/health/ready")
+def ready(request: Request):
+    for store in request.app.state.stores.values():
+        with store.connection() as db:
+            db.execute("SELECT 1 FROM passages LIMIT 1").fetchone()
+    return {"status": "ready", "dependencies": {"workspace_stores": "ready"}}
+
+
+@api.post("/workspaces/{workspace_id}/documents", status_code=202)
+def upload(request: Request, workspace_id: str, actor: Principal,
+           file: Annotated[UploadFile, File()], source: Annotated[str, Form(max_length=96)],
+           title: Annotated[str, Form(max_length=160)], service: Annotated[str, Form(max_length=64)],
+           effective_at: Annotated[str, Form(max_length=40)], synthetic: Annotated[bool, Form()] = False):
+    authorize(actor, workspace_id, admin=True)
+    return ingest.upload(store_for(request, actor), source=source, title=title, service=service,
+                         effective_at=effective_at, filename=file.filename or "",
+                         mime=file.content_type or "", raw=file.file.read(MAX_UPLOAD + 1), synthetic=synthetic)
+
+
+@api.get("/workspaces/{workspace_id}/documents")
+def list_documents(request: Request, workspace_id: str, actor: Principal):
+    authorize(actor, workspace_id)
+    return {"documents": ingest.documents(store_for(request, actor))}
+
+
+@api.get("/jobs/{job_id}")
+def inspect_job(request: Request, job_id: str, actor: Principal):
+    return ingest.job_status(store_for(request, actor), job_id)
+
+
+@api.post("/jobs/{job_id}/retry", status_code=202)
+def retry_job(request: Request, job_id: str, actor: Principal):
+    authorize(actor, admin=True)
+    return ingest.retry_job(store_for(request, actor), job_id)
+
+
+@api.get("/chunks/{chunk_id}")
+def get_chunk(request: Request, chunk_id: str, actor: Principal):
+    return ingest.inspect_passage(store_for(request, actor), chunk_id)
+
+
+@api.get("/documents/{document_id}/versions")
+def list_versions(request: Request, document_id: str, actor: Principal):
+    return {"versions": ingest.documents(store_for(request, actor), document_id)}
+
+
+@api.delete("/documents/{document_id}", status_code=204)
+def delete_document(request: Request, document_id: str, actor: Principal):
+    authorize(actor, admin=True)
+    ingest.delete_document(store_for(request, actor), document_id)
+
+
+@api.post("/search")
+def search_passages(request: Request, payload: SearchInput, actor: Principal):
+    authorize(actor, payload.workspace)
+    filters = payload.model_dump(exclude={"workspace", "question"})
+    limit_investigation(request, actor, "search", request.app.state.search_limit)
+    return search(store_for(request, actor), Question(payload.question, **filters))
+
+
+@api.post("/queries", status_code=201)
+def query(request: Request, payload: QueryInput, actor: Principal):
+    authorize(actor, payload.workspace)
+    filters = payload.model_dump(exclude={"workspace", "question"})
+    limit_investigation(request, actor, "query", request.app.state.query_limit)
+    return investigate(store_for(request, actor), actor.name, Question(payload.question, **filters),
+                       persist=not request.app.state.read_only)
+
+
+@api.get("/queries/{query_id}")
+def get_query(request: Request, query_id: str, actor: Principal):
+    return query_result(store_for(request, actor), query_id, actor.name)
+
+
+@api.post("/queries/{query_id}/feedback", status_code=201)
+def submit_feedback(request: Request, query_id: str, payload: FeedbackInput, actor: Principal):
+    return feedback(store_for(request, actor), query_id, actor.name, payload.label, payload.note)
+
+
+@api.post("/admin/evaluations", status_code=201)
+def run_evaluation(request: Request, payload: EvaluationInput, actor: Principal):
+    authorize(actor, admin=True)
+    if not eval_lock.acquire(blocking=False):
+        raise Problem(409, "evaluation_busy", "An evaluation is already running.")
+    try:
+        return evaluation.save_evaluation(store_for(request, actor), payload.k)
+    finally:
+        eval_lock.release()
+
+
+@api.get("/admin/evaluations/{run_id}")
+def get_evaluation(request: Request, run_id: str, actor: Principal):
+    authorize(actor, admin=True)
+    return evaluation.evaluation_result(store_for(request, actor), run_id)
+
+
+app.include_router(api)

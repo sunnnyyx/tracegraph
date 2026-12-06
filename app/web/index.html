@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Search versioned operational documents and inspect their source passages.">
+  <title>Investigate · TraceGraph</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/tracegraph-mark.svg">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="module" src="/assets/workspace.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="TraceGraph home"><img class="mark" src="/assets/tracegraph-mark.svg" width="34" height="34" alt="">TraceGraph</a>
+    <nav aria-label="Workspace views" class="nav" hidden>
+      <button class="nav-button" data-view="investigate" aria-current="page">Investigate</button>
+      <button class="nav-button" data-view="documents">Documents <span id="document-count"></span></button>
+    </nav>
+    <div class="account">
+      <a href="/docs" class="api-link" target="_blank" rel="noopener">API docs</a>
+      <button id="account-button" type="button" class="button outline small">Connect workspace</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="welcome" class="welcome shell">
+      <div class="welcome-main">
+        <p class="eyebrow">Document investigation</p>
+        <h1>Find the passage.<br><span>Follow the evidence.</span></h1>
+        <p class="intro">Search your operational documents and trace each result to the original page or line.</p>
+        <button id="welcome-connect" class="button primary" type="button">Connect workspace</button>
+      </div>
+      <ul class="steps" aria-label="Investigation workflow">
+        <li><span class="step-icon upload-icon" aria-hidden="true"></span><div><strong>Upload your sources</strong><p>Markdown, text, and searchable PDFs.</p></div></li>
+        <li><span class="step-icon search-icon" aria-hidden="true"></span><div><strong>Search every version</strong><p>Find passages as of the date you choose.</p></div></li>
+        <li><span class="step-icon cite-icon" aria-hidden="true"></span><div><strong>Verify the citation</strong><p>Inspect the exact page or source lines.</p></div></li>
+      </ul>
+    </section>
+
+    <div id="workspace" class="shell" hidden>
+      <div class="workspace-row">
+        <span class="workspace-id"><span class="status-dot" aria-hidden="true"></span><span id="workspace-name"></span></span>
+        <button id="upload-button" class="button primary small" type="button"><span aria-hidden="true">＋</span> Upload document</button>
+      </div>
+      <p id="workspace-message" class="notice" role="status" hidden></p>
+
+      <section id="investigate-view" class="view" aria-labelledby="investigate-title">
+        <header class="view-heading">
+          <h1 id="investigate-title" tabindex="-1">Investigate</h1>
+          <p>Search your documents and verify the source of each result.</p>
+        </header>
+        <form id="search-form" class="search-panel">
+          <label for="question" class="field-label">Search documents</label>
+          <div class="search-entry">
+            <span class="search-icon" aria-hidden="true"></span>
+            <input id="question" name="question" type="search" placeholder="What are you looking for?" required minlength="3" maxlength="500">
+            <button id="search-button" class="button primary" type="submit">Search</button>
+          </div>
+          <div class="filter-row">
+            <label for="service-filter">Service
+              <select id="service-filter" name="service"><option value="">All services</option></select>
+            </label>
+            <label for="search-mode">Retrieval
+              <select id="search-mode" name="mode">
+                <option value="hybrid">Hybrid</option><option value="keyword">Keyword</option>
+                <option value="vector">Vector</option><option value="graph">Graph-assisted</option>
+              </select>
+            </label>
+            <details class="date-filter">
+              <summary>Version at a date</summary>
+              <label for="as-of">As of (local time)<input type="datetime-local" id="as-of" name="as_of" step="1"></label>
+            </details>
+          </div>
+        </form>
+
+        <div id="results-heading" class="section-heading"><h2>Evidence</h2><span id="result-count" aria-live="polite"></span></div>
+        <p id="search-message" class="empty" role="status">Search for a term or question to see matching passages.</p>
+        <div id="results" class="results" aria-labelledby="results-heading"></div>
+      </section>
+
+      <section id="documents-view" class="view" aria-labelledby="documents-title" hidden>
+        <header class="view-heading">
+          <h1 id="documents-title" tabindex="-1">Documents</h1>
+          <p>Browse sources, track indexing, and upload new versions.</p>
+        </header>
+        <div class="section-heading"><h2>Source library</h2><button id="refresh-documents" type="button" class="button outline small">Refresh</button></div>
+        <p id="documents-message" class="empty" role="status" hidden></p>
+        <div class="library" id="library" hidden>
+          <table>
+            <thead><tr><th scope="col">Document</th><th scope="col">Service</th><th scope="col">Effective</th><th scope="col">Indexing</th><th scope="col">Version history</th></tr></thead>
+            <tbody id="documents-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="connect-dialog" aria-labelledby="connect-title">
+    <form id="connect-form" class="dialog-content">
+      <header class="dialog-heading"><h2 id="connect-title">Connect workspace</h2><button type="button" class="close" data-close aria-label="Close">×</button></header>
+      <p class="muted">Enter your TraceGraph bearer token. It is kept in this tab until you disconnect or reload.</p>
+      <label for="token">Bearer token<input id="token" type="password" required maxlength="128" autocomplete="off" spellcheck="false" autofocus></label>
+      <p id="connect-message" class="notice" role="status" hidden></p>
+      <div class="dialog-actions"><button type="submit" class="button primary" id="connect-submit">Connect</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="upload-dialog" aria-labelledby="upload-title">
+    <form id="upload-form" class="dialog-content">
+      <header class="dialog-heading"><h2 id="upload-title">Upload document</h2><button type="button" class="close" data-close aria-label="Close">×</button></header>
+      <label for="file" class="file-field">Document file
+        <input id="file" name="file" type="file" accept=".md,.txt,.pdf" required>
+        <span class="muted">Markdown, plain text, or text-based PDF · up to 2 MB</span>
+      </label>
+      <label for="title">Title<input id="title" name="title" required maxlength="160"></label>
+      <div class="form-grid">
+        <label for="source">Source key<input id="source" name="source" required maxlength="96" pattern="[a-z0-9][a-z0-9_.\-]{0,95}" aria-describedby="source-help"></label>
+        <label for="upload-service">Service<input id="upload-service" name="service" required maxlength="64" pattern="[a-z0-9][a-z0-9_\-]{0,63}" value="general"></label>
+      </div>
+      <p class="muted helper" id="source-help">Use the same source key to add a revision.</p>
+      <label for="effective-at">Effective date (optional)<input id="effective-at" name="effective_at" type="datetime-local" step="1"></label>
+      <p id="upload-message" class="notice" role="status" hidden></p>
+      <div class="dialog-actions"><button type="submit" class="button primary" id="upload-submit">Upload and index</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title">
+    <div class="dialog-content">
+      <header class="dialog-heading"><h2 id="detail-title"></h2><button type="button" class="close" data-close aria-label="Close">×</button></header>
+      <div id="detail-body"></div>
+      <p id="detail-message" class="notice" role="status" hidden></p>
+    </div>
+  </dialog>
+</body>
+</html>
