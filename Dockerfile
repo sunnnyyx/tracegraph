@@ -11,6 +11,7 @@ RUN apt-get update \
 RUN install -d -m 0700 -o tracegraph -g tracegraph /backups
 COPY app/ app/
 COPY data/ data/
+COPY deploy/railway-start.sh /app/railway-start.sh
 ENV PYTHONDONTWRITEBYTECODE=1 TRACEGRAPH_DATA=/data
 USER tracegraph
 CMD ["python", "-m", "app", "api", "--host", "0.0.0.0"]

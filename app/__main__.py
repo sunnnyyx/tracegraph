@@ -58,6 +58,7 @@ def main():
     api = commands.add_parser("api", help="start the FastAPI process")
     api.add_argument("--host", default="127.0.0.1")
     api.add_argument("--port", type=int, default=8000)
+    api.add_argument("--with-worker", action="store_true", help="run the ingestion worker in the API process")
     commands.add_parser("worker", help="process queued jobs")
     seed_command = commands.add_parser("seed", help="enqueue synthetic documents in a configured workspace")
     seed_command.add_argument("workspace")
@@ -114,7 +115,12 @@ def main():
         }, indent=2))
     elif args.command == "api":
         import uvicorn
-        uvicorn.run("app.api:app", host=args.host, port=args.port, access_log=False, log_config=None)
+        if args.with_worker:
+            from .api import app
+            app.state.embedded_worker = True
+            uvicorn.run(app, host=args.host, port=args.port, access_log=False, log_config=None, workers=1)
+        else:
+            uvicorn.run("app.api:app", host=args.host, port=args.port, access_log=False, log_config=None)
     elif args.command == "worker":
         width = chunk_chars()
         stores = [Store(data_dir(), workspace) for workspace in sorted({item.workspace for item in identities()})]

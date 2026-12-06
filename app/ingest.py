@@ -8,6 +8,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from threading import Event
 
 from .store import (IDENTIFIER, MAX_CHUNKS, MAX_DOCUMENTS, MAX_UPLOAD, MAX_VERSIONS,
                     SOURCE, Problem, new_id, now, require, stable_id, timestamp)
@@ -158,19 +159,22 @@ def perform_one(store, *, chunk_chars=720):
     return True
 
 
-def worker(stores, *, chunk_chars):
+def worker(stores, *, chunk_chars, stop: Event | None = None):
     heartbeat = os.getenv("TRACEGRAPH_WORKER_HEARTBEAT")
-    while True:
+    stop = stop if stop is not None else Event()
+    while not stop.is_set():
         if heartbeat:
             Path(heartbeat).touch()
         worked = False
         for store in stores:
+            if stop.is_set():
+                break
             try:
                 worked = perform_one(store, chunk_chars=chunk_chars) or worked
             except sqlite3.Error as error:
                 LOG.warning("event=worker_storage_failure workspace=%s type=%s", store.workspace, type(error).__name__)
         if not worked:
-            time.sleep(0.35)
+            stop.wait(0.35)
 
 
 def job_status(store, job_id):

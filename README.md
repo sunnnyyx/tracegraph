@@ -78,6 +78,7 @@ The local test suite includes 14 tests covering version selection, access, limit
 - [Contributing and checks](docs/contributing.md)
 - [Configuration and limits](docs/configuration.md)
 - [Production deployment for real documents](docs/production-deploy.md)
+- [Railway deployment](docs/railway-deploy.md)
 - [Threat model and public-demo setup](docs/security.md)
 - [Backup, restore, and scheduled snapshots](docs/recovery.md)
 - [Release roadmap](docs/production-roadmap.md)

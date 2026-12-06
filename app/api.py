@@ -4,7 +4,7 @@ import sqlite3
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
-from threading import Lock
+from threading import Event, Lock, Thread
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, FastAPI, File, Form, Request, UploadFile
@@ -19,7 +19,7 @@ from . import evaluation, ingest
 from .auth import Actor, authenticate, authorize, identities
 from .operations import Metrics, RateLimits, read_only, setting
 from .query import Question, feedback, investigate, query_result, search
-from .store import MAX_UPLOAD, Problem, Store, data_dir, new_id
+from .store import MAX_UPLOAD, Problem, Store, chunk_chars, data_dir, new_id
 
 LOG = logging.getLogger("tracegraph.api")
 bearer = HTTPBearer(auto_error=False)
@@ -41,7 +41,22 @@ async def lifespan(app):
     }
     for store in app.state.stores.values():
         store.migrate()
-    yield
+    if getattr(app.state, "embedded_worker", False) and not app.state.read_only:
+        stop = Event()
+        worker = Thread(
+            name="tracegraph-ingestion",
+            target=ingest.worker,
+            args=(list(app.state.stores.values()),),
+            kwargs={"chunk_chars": chunk_chars(), "stop": stop},
+        )
+        worker.start()
+        try:
+            yield
+        finally:
+            stop.set()
+            worker.join()
+    else:
+        yield
 
 
 app = FastAPI(title="TraceGraph", version="1.0.0", lifespan=lifespan)
