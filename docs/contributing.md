@@ -13,7 +13,7 @@ python -m scripts.benchmark_table --check
 
 Install the local pre-commit hooks with `pre-commit install` from a Git checkout. Run `python scripts/verify_release.py` for the isolated Docker build, restart, and recovery check.
 
-The GitHub Actions workflow uses Ubuntu x86-64 and runs the benchmark and Docker image scan on tags. It also scans Git history. Turn on workflow status in a published repository by adding a badge for that repository’s `actions/workflows/ci.yml/badge.svg` URL after the first run. This project folder currently has no GitHub repository attached.
+The GitHub Actions workflow uses Ubuntu x86-64 and scans Git history. The benchmark, Docker recovery test, and image scan run on tags and on manual runs with **Run the Docker recovery and image scan checks** enabled. The README badge links to the workflow results.
 
 ## Refresh dependencies
 

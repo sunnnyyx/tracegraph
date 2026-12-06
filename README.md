@@ -1,5 +1,7 @@
 # TraceGraph
 
+[![TraceGraph checks](https://github.com/sunnnyyx/tracegraph/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sunnnyyx/tracegraph/actions/workflows/ci.yml)
+
 TraceGraph is a versioned evidence retrieval tool for incident response. When an incident timeline is corrected after the fact, analysts can search the evidence effective at an earlier date and cite the exact version they found.
 
 [Local setup](docs/getting-started.md) · [API](docs/api.md) · [Evaluation](docs/evaluation.md) · [Release checks](.github/workflows/ci.yml)
