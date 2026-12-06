@@ -99,6 +99,9 @@ function disconnect() {
   byId("workspace-name").textContent = "";
   byId("document-count").textContent = "";
   for (const id of ["search-button", "upload-submit", "refresh-documents"]) byId(id).disabled = false;
+  byId("answer-controls").hidden = true;
+  byId("answer-button").disabled = false;
+  byId("search-mode").querySelector('[value="semantic"]')?.remove();
   for (const id of ["workspace-message", "documents-message", "detail-message"]) message(id);
   message("search-message", "Search for a term or question to see matching passages.");
   connectForm.reset();
@@ -140,6 +143,12 @@ connectForm.addEventListener("submit", async (event) => {
     byId("account-button").textContent = "Disconnect";
     byId("workspace-name").textContent = identity.workspace + " · " + identity.role;
     byId("upload-button").hidden = identity.role !== "admin" || identity.read_only;
+    byId("answer-controls").hidden = !identity.groq_answers;
+    if (identity.semantic) {
+      const modes = byId("search-mode");
+      modes.prepend(new Option("Semantic + keyword", "semantic"));
+      modes.value = "semantic";
+    }
     showView("investigate");
     refreshDocuments();
   } catch (error) {
@@ -278,18 +287,32 @@ function reference(passage) {
   return [passage.source, passage.page ? "page " + passage.page : "", lines].filter(Boolean).join(" · ");
 }
 
+function evidenceCard(match, excerpt) {
+  const card = element("article", "result");
+  const header = element("div", "result-header");
+  const title = element("div");
+  title.append(element("h3", "", match.title), element("div", "ref", reference(match)));
+  header.append(title, button("Open citation", () => showCitation(match)));
+  card.append(header, element("blockquote", "excerpt", excerpt));
+  return card;
+}
+
 function renderMatches(matches) {
   byId("result-count").textContent = matches.length + (matches.length === 1 ? " passage" : " passages");
   message("search-message", matches.length ? "" : "No matching passages. Try different terms or remove a filter.");
-  byId("results").replaceChildren(...matches.map((match) => {
-    const card = element("article", "result");
-    const header = element("div", "result-header");
-    const title = element("div");
-    title.append(element("h3", "", match.title), element("div", "ref", reference(match)));
-    header.append(title, button("Open citation", () => showCitation(match)));
-    card.append(header, element("blockquote", "excerpt", match.passage));
-    return card;
-  }));
+  byId("results").replaceChildren(...matches.map((match) => evidenceCard(match, match.passage)));
+}
+
+function renderAnswer(result) {
+  if (result.abstained) {
+    message("search-message", result.answer);
+    return;
+  }
+  const heading = element("h3", "", "Answer from cited passages");
+  const citations = result.citations.map((citation) => evidenceCard(citation, citation.quote));
+  byId("results").replaceChildren(heading, ...citations);
+  byId("result-count").textContent = citations.length + (citations.length === 1 ? " citation" : " citations");
+  message("search-message");
 }
 
 searchForm.addEventListener("submit", async (event) => {
@@ -302,19 +325,28 @@ searchForm.addEventListener("submit", async (event) => {
     return;
   }
   const payload = { workspace: session.identity.workspace, question, mode: data.get("mode") };
+  const answering = event.submitter?.id === "answer-button";
+  if (answering) payload.send_to_groq = true;
   if (data.get("service")) payload.service = data.get("service");
   byId("search-button").disabled = true;
+  byId("answer-button").disabled = true;
   byId("results").replaceChildren();
   byId("result-count").textContent = "";
-  message("search-message", "Searching indexed passages…");
+  message("search-message", answering ? "Checking the answer against source passages…" : "Searching indexed passages…");
   try {
     if (data.get("as_of")) payload.as_of = localDate(data.get("as_of"));
-    const result = await request("/search", { method: "POST", json: payload });
-    if (session === owner) renderMatches(result.matches);
+    const result = await request(answering ? "/answers" : "/search", { method: "POST", json: payload });
+    if (session === owner) {
+      if (answering) renderAnswer(result);
+      else renderMatches(result.matches);
+    }
   } catch (error) {
     if (session === owner) report("search-message", error);
   } finally {
-    if (session === owner) byId("search-button").disabled = false;
+    if (session === owner) {
+      byId("search-button").disabled = false;
+      byId("answer-button").disabled = false;
+    }
   }
 });
 

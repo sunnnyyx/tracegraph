@@ -21,6 +21,11 @@ x-tracegraph: &tracegraph
 services:
   api:
     <<: *tracegraph
+    environment:
+      <<: *tracegraph-env
+      TRACEGRAPH_GROQ_WORKSPACES: ${TRACEGRAPH_GROQ_WORKSPACES:-}
+      TRACEGRAPH_ANSWERS_PER_MINUTE: ${TRACEGRAPH_ANSWERS_PER_MINUTE:-5}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
     ports:
       - "127.0.0.1:${TRACEGRAPH_PORT:-8000}:8000"
     healthcheck:

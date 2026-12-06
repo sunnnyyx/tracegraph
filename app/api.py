@@ -18,8 +18,10 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.exceptions import HTTPException
 
 from . import evaluation, ingest
+from .answers import grounded_answer, groq_available
 from .auth import Actor, authenticate, authorize, digest, identities
 from .bucket_backup import snapshot_to_bucket
+from .embeddings import load_embedder, semantic_available
 from .operations import Metrics, RateLimits, read_only, setting
 from .query import Question, feedback, investigate, query_result, search
 from .store import MAX_UPLOAD, Problem, Store, chunk_chars, data_dir, new_id
@@ -38,6 +40,7 @@ async def lifespan(app):
     app.state.search_limit = setting("TRACEGRAPH_SEARCH_PER_MINUTE", 60)
     app.state.query_limit = setting("TRACEGRAPH_QUERY_PER_MINUTE", 30)
     app.state.auth_limit = setting("TRACEGRAPH_AUTH_FAILURES_PER_MINUTE", 15)
+    app.state.answer_limit = setting("TRACEGRAPH_ANSWERS_PER_MINUTE", 5)
     app.state.rate_limits = RateLimits()
     app.state.metrics = Metrics()
     app.state.stores = {
@@ -45,6 +48,9 @@ async def lifespan(app):
     }
     for store in app.state.stores.values():
         store.migrate()
+    directory = os.getenv("TRACEGRAPH_EMBEDDER_DIR")
+    if directory:
+        load_embedder(directory)
     if getattr(app.state, "embedded_worker", False) and not app.state.read_only:
         stop = Event()
         worker = Thread(
@@ -203,7 +209,7 @@ class Payload(BaseModel):
 class QueryInput(Payload):
     workspace: str = Field(min_length=1, max_length=64)
     question: str = Field(min_length=3, max_length=500)
-    mode: Literal["keyword", "vector", "hybrid", "graph"] = "graph"
+    mode: Literal["keyword", "vector", "hybrid", "graph", "semantic"] = "graph"
     as_of: str | None = Field(None, max_length=40)
     start: str | None = Field(None, max_length=40)
     end: str | None = Field(None, max_length=40)
@@ -213,7 +219,11 @@ class QueryInput(Payload):
 
 
 class SearchInput(QueryInput):
-    mode: Literal["keyword", "vector", "hybrid", "graph"] = "hybrid"
+    mode: Literal["keyword", "vector", "hybrid", "graph", "semantic"] = "hybrid"
+
+
+class AnswerInput(SearchInput):
+    send_to_groq: Literal[True]
 
 
 class FeedbackInput(Payload):
@@ -227,8 +237,14 @@ class EvaluationInput(Payload):
 
 @api.get("/me")
 def identity(request: Request, actor: Principal):
-    profile = {"name": actor.name, "workspace": actor.workspace, "role": actor.role}
-    return {**profile, "read_only": True} if request.app.state.read_only else profile
+    profile: dict[str, str | bool] = {"name": actor.name, "workspace": actor.workspace, "role": actor.role}
+    if request.app.state.read_only:
+        profile["read_only"] = True
+    if semantic_available():
+        profile["semantic"] = True
+    if not request.app.state.read_only and groq_available(actor.workspace):
+        profile["groq_answers"] = True
+    return profile
 
 
 @api.get("/health/live")
@@ -303,6 +319,17 @@ def query(request: Request, payload: QueryInput, actor: Principal):
     limit_investigation(request, actor, "query", request.app.state.query_limit)
     return investigate(store_for(request, actor), actor.name, Question(payload.question, **filters),
                        persist=not request.app.state.read_only)
+
+
+@api.post("/answers")
+def answer(request: Request, payload: AnswerInput, actor: Principal):
+    authorize(actor, payload.workspace)
+    if not groq_available(actor.workspace):
+        raise Problem(503, "answer_disabled", "Groq answers are disabled for this workspace.")
+    request.app.state.rate_limits.count("groq", request.app.state.answer_limit, record=True)
+    filters = payload.model_dump(exclude={"workspace", "question", "send_to_groq"})
+    evidence = search(store_for(request, actor), Question(payload.question, **filters))
+    return grounded_answer(payload.question, evidence["matches"])
 
 
 @api.get("/queries/{query_id}")

@@ -69,6 +69,10 @@
               <label for="as-of">As of (local time)<input type="datetime-local" id="as-of" name="as_of" step="1"></label>
             </details>
           </div>
+          <div id="answer-controls" class="filter-row" hidden>
+            <button id="answer-button" class="button outline" type="submit" aria-describedby="answer-disclosure">Ask Groq</button>
+            <p id="answer-disclosure" class="muted">Sends your question and up to six matching passages to Groq.</p>
+          </div>
         </form>
 
         <div id="results-heading" class="section-heading"><h2>Evidence</h2><span id="result-count" aria-live="polite"></span></div>

@@ -16,6 +16,7 @@ MAX_VERSIONS = 400
 MAX_CHUNKS = 4000
 CONFIG_VERSION = "local-v1"
 MODES = ("keyword", "vector", "hybrid", "graph")
+RETRIEVAL_MODES = (*MODES, "semantic")
 
 
 class Problem(Exception):

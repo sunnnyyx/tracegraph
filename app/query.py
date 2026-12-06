@@ -6,7 +6,8 @@ import time
 from collections import defaultdict
 from dataclasses import dataclass
 
-from .store import CONFIG_VERSION, IDENTIFIER, MODES, Problem, new_id, now, require, timestamp
+from .embeddings import semantic_scores
+from .store import CONFIG_VERSION, IDENTIFIER, RETRIEVAL_MODES, Problem, new_id, now, require, timestamp
 from .text import ENTITY, terms, vector
 
 CANDIDATES = 24
@@ -33,7 +34,7 @@ class Question:
     budget: int = 1100
 
     def validate(self):
-        if not 3 <= len(self.text.strip()) <= 500 or self.mode not in MODES or not 1 <= self.k <= 10 or not 100 <= self.budget <= 2000:
+        if not 3 <= len(self.text.strip()) <= 500 or self.mode not in RETRIEVAL_MODES or not 1 <= self.k <= 10 or not 100 <= self.budget <= 2000:
             raise Problem(422, "invalid_query", "Check question length, retrieval mode, result count, and context limit.")
         if self.service is not None and not IDENTIFIER.fullmatch(self.service):
             raise Problem(422, "invalid_service", "Use a valid service identifier.")
@@ -227,7 +228,7 @@ def retrieve(db, question, scope, *, with_relations=False):
     intent, seed = identify(question.text)
     timing = {"scope": clock_ms(phase)}
     routes, paths = {}, {}
-    if question.mode in ("keyword", "hybrid", "graph"):
+    if question.mode in ("keyword", "hybrid", "graph", "semantic"):
         phase = time.perf_counter()
         routes["keyword"] = keyword(db, scope, terms(question.text))
         timing["keyword"] = clock_ms(phase)
@@ -235,6 +236,11 @@ def retrieve(db, question, scope, *, with_relations=False):
         phase = time.perf_counter()
         routes["vector"] = dense(chunks, question.text)
         timing["vector"] = clock_ms(phase)
+    if question.mode == "semantic":
+        phase = time.perf_counter()
+        routes["semantic"] = sorted(semantic_scores(chunks, question.text),
+                                    key=lambda item: (-item[1], item[0]))[:CANDIDATES]
+        timing["semantic"] = clock_ms(phase)
     if question.mode == "graph":
         phase = time.perf_counter()
         routes["graph"], paths = traverse(relations, seed)

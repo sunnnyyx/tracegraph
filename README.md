@@ -16,6 +16,8 @@ TraceGraph is a versioned evidence retrieval tool for incident response. When an
 
 - **Search evidence by effective date.** Store immutable revisions, retain the ingestion timestamp, and replay a snapshot of the sources effective at the time you choose.
 - **Inspect a citation.** Open the source passage, its line range or PDF page, and the document version. Compare revised runbooks and incident timelines without mixing their text.
+- **Find passages by meaning.** Optional local Potion embeddings combine with keyword ranks to retrieve existing documents without reindexing. Docker includes the model.
+- **Ask a question and verify the answer.** With Groq enabled, TraceGraph returns exact lines from selected passages and links each excerpt to its source and version. [Model setup and data flow](docs/model-answers.md)
 - **Trace incident relationships.** Compare keyword search, deterministic feature vectors, rank fusion, and a two-hop graph over recognized incident relations. The structured answerer verifies citations, surfaces conflicts, and abstains when evidence is missing.
 - **Recover from a backup.** The indexing job queue, uploads, and indexes persist in SQLite. The local release check recreates containers and restores a snapshot into another volume before testing ingestion again.
 
@@ -62,18 +64,18 @@ flowchart LR
     Evidence --> API
 ```
 
-SQLite keeps the API, worker, and backup procedure portable on one host. This avoids the operational cost of a separate queue and pgvector service for a capped corpus. Reciprocal rank fusion combines unlike scoring systems without calibrating them against each other. Deterministic feature vectors keep the app model-free and reproducible. The learned MiniLM comparison runs in the evaluation harness. [Architecture and tradeoffs](docs/design.md)
+SQLite keeps the API, worker, and backup procedure portable on one host. This avoids the operational cost of a separate queue and pgvector service for a capped corpus. Reciprocal rank fusion combines unlike scoring systems without calibrating them against each other. Deterministic feature vectors keep the core benchmark reproducible. The MiniLM comparison runs in the evaluation harness. [Architecture and tradeoffs](docs/design.md)
 
 ## Known limitations
 
-- Graph extraction and structured answers use explicit patterns. The browser supports unrestricted evidence search. It displays source text and does not generate open-ended answers.
+- Graph extraction and the built-in structured answerer use explicit patterns. The optional Groq answerer selects verbatim lines. Subjective questions and questions that need unsupported inferences can return no answer.
 - Historical reads use effective time. Ingestion time is recorded for auditing. The API has no second system-time cutoff to reconstruct what the system knew before a backfill.
 - PDFs need extractable text. The deployment is single-host and current results are measured against small benchmarks and a synthetic capacity test.
-- The authenticated production configuration has been verified locally with Docker. A live deployment requires a Linux host and HTTPS.
+- Railway Free can sleep when idle and pause the service when its usage allowance runs out. [Railway deployment](docs/railway-deploy.md)
 
 ## Development and operations
 
-The local test suite includes 14 tests covering version selection, access, limits, concurrent writes, recovery, and citations. The measured branch-aware coverage is 70%. GitHub Actions is configured for Linux x86-64 on Python 3.12 and 3.13. Tagged runs also replay the benchmark, exercise Docker recovery, and scan the image.
+The local test suite covers version selection, access, limits, concurrent writes, recovery, and citations. GitHub Actions is configured for Linux x86-64 on Python 3.12 and 3.13. Tagged runs also replay the benchmark, exercise Docker recovery, and scan the image.
 
 - [Contributing and checks](docs/contributing.md)
 - [Configuration and limits](docs/configuration.md)

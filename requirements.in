@@ -1,5 +1,7 @@
 fastapi==0.165.1
 boto3==1.44.19
+model2vec==0.12.1
+numpy==2.4.6
 pypdf==7.2.0
 python-multipart==0.0.34
 uvicorn==0.55.0

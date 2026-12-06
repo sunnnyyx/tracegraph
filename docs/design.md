@@ -75,7 +75,7 @@ Each relation carries its exact line and passage. Normalized hyphenated identifi
 
 FastAPI and Pydantic provide the HTTP contract, SQLite provides migrations, indexing and job durability, Uvicorn runs the API, and pypdf extracts PDF text. The two-process local topology keeps all index writes atomic and lowers setup cost. SQLite serializes writers, and the dense scan and graph adjacency build are intentionally bounded by local workspace sizes.
 
-The original brief recommended PostgreSQL/pgvector, SQLAlchemy/Alembic, Neo4j, and a Redis-backed task queue. The local build uses SQLite throughout. Provider-backed embeddings and generation, learned reranking, broad extraction or coreference, OCR and public deployment are outside this implementation. The same-origin browser UI, CLI, and OpenAPI provide local access.
+The original brief recommended PostgreSQL/pgvector, SQLAlchemy/Alembic, Neo4j, and a Redis-backed task queue. TraceGraph uses SQLite for storage. The optional semantic mode computes embeddings locally and combines them with keyword search. The optional answer endpoint asks Groq to select source lines and returns verified excerpts. Learned reranking, broad extraction, coreference and OCR remain outside the implementation. [Model setup and data flow](model-answers.md)
 
 ## Project layout
 
