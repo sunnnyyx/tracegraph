@@ -22,7 +22,7 @@ Edit the corresponding `.in` files, then regenerate the lockfiles with pip-tools
 ```sh
 pip-compile --generate-hashes --strip-extras requirements.in
 pip-compile --generate-hashes --strip-extras requirements-test.in
-pip-compile --generate-hashes --strip-extras requirements-dev.in
+pip-compile --generate-hashes --strip-extras --allow-unsafe requirements-dev.in
 pip-compile --generate-hashes --strip-extras requirements-benchmark.in
 ```
 
