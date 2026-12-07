@@ -6,11 +6,33 @@ from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from .recovery import backup_workspace, restore_workspace
+from .accounts import Accounts
+from .recovery import backup_workspace, copy_accounts, restore_workspace
 from .store import Store
 
 
 def snapshot_to_bucket(store: Store) -> None:
+    upload_verified(
+        f"tracegraph/{store.workspace}/",
+        lambda snapshot: backup_workspace(store, snapshot),
+        lambda downloaded, root: restore_workspace(Store(root / "restore", store.workspace), downloaded),
+    )
+
+
+def snapshot_accounts_to_bucket(accounts: Accounts):
+    def restore(downloaded, root):
+        recovered = Accounts(root / "restore")
+        copy_accounts(downloaded, recovered.path)
+        return {key: Store(accounts.root, key, personal=True) for key in recovered.stores()}
+
+    return upload_verified(
+        "tracegraph/_accounts/",
+        lambda snapshot: copy_accounts(accounts.path, snapshot),
+        restore,
+    )
+
+
+def upload_verified(prefix, snapshot_to, restore_from):
     import boto3
     from botocore.config import Config
 
@@ -30,7 +52,6 @@ def snapshot_to_bucket(store: Store) -> None:
         ),
     )
     bucket = os.environ["TRACEGRAPH_BUCKET_NAME"]
-    prefix = f"tracegraph/{store.workspace}/"
     stamp = datetime.now(timezone.utc).date().isoformat()
     key = f"{prefix}{stamp}.backup"
 
@@ -38,10 +59,10 @@ def snapshot_to_bucket(store: Store) -> None:
         root = Path(temp)
         snapshot = root / "snapshot.backup"
         downloaded = root / "downloaded.backup"
-        backup_workspace(store, snapshot)
+        snapshot_to(snapshot)
         s3.upload_file(str(snapshot), bucket, key)
         s3.download_file(bucket, key, str(downloaded))
-        restore_workspace(Store(root / "restore", store.workspace), downloaded)
+        result = restore_from(downloaded, root)
 
     pattern = re.compile(re.escape(prefix) + r"[0-9]{4}-[0-9]{2}-[0-9]{2}\.backup")
     pages = s3.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=prefix)
@@ -51,3 +72,4 @@ def snapshot_to_bucket(store: Store) -> None:
     )
     for expired in snapshots[7:]:
         s3.delete_object(Bucket=bucket, Key=expired)
+    return result

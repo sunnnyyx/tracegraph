@@ -5,6 +5,8 @@ const detailDialog = byId("detail-dialog");
 const connectForm = byId("connect-form");
 const uploadForm = byId("upload-form");
 const searchForm = byId("search-form");
+const passwordDialog = byId("password-dialog");
+const passwordForm = byId("password-form");
 const statusLabels = {
   queued: "Queued", processing: "Indexing", partial: "Retrying", complete: "Indexed", failed: "Failed",
 };
@@ -15,6 +17,7 @@ let refreshTimer;
 let libraryRequest = 0;
 let detailRequest = 0;
 let librarySignature = "";
+let passwordMode = "login";
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -52,12 +55,12 @@ function apiPath(suffix) {
 async function request(path, options = {}, auth = session) {
   const headers = new Headers(options.headers);
   if (options.json !== undefined) headers.set("Content-Type", "application/json");
-  headers.set("Authorization", "Bearer " + auth.token);
+  if (auth?.token) headers.set("Authorization", "Bearer " + auth.token);
   const response = await fetch("/api/v1" + path, {
     method: options.method,
     body: options.json === undefined ? options.body : JSON.stringify(options.json),
     headers,
-    signal: auth.controller.signal,
+    signal: auth?.controller.signal,
     cache: "no-store",
   });
   let data;
@@ -134,29 +137,96 @@ connectForm.addEventListener("submit", async (event) => {
   try {
     const identity = await request("/me", {}, candidate);
     if (!connectDialog.open) return;
-    session = { ...candidate, identity };
     connectForm.reset();
     connectDialog.close();
-    byId("welcome").hidden = true;
-    byId("workspace").hidden = false;
-    document.querySelector(".nav").hidden = false;
-    byId("account-button").textContent = "Disconnect";
-    byId("workspace-name").textContent = identity.workspace + " · " + identity.role;
-    byId("upload-button").hidden = identity.role !== "admin" || identity.read_only;
-    byId("answer-controls").hidden = !identity.groq_answers;
-    if (identity.semantic) {
-      const modes = byId("search-mode");
-      modes.prepend(new Option("Semantic + keyword", "semantic"));
-      modes.value = "semantic";
-    }
-    showView("investigate");
-    refreshDocuments();
+    showWorkspace(candidate, identity);
   } catch (error) {
     report("connect-message", error);
   } finally {
     byId("connect-submit").disabled = false;
   }
 });
+
+function showWorkspace(candidate, identity) {
+  session = { ...candidate, identity };
+  byId("welcome").hidden = true;
+  byId("workspace").hidden = false;
+  document.querySelector(".nav").hidden = false;
+  byId("account-button").textContent = identity.personal ? "Log out" : "Disconnect";
+  byId("workspace-name").textContent = identity.personal ? identity.name + " · Personal workspace" : identity.workspace + " · " + identity.role;
+  byId("upload-button").hidden = identity.role !== "admin" || identity.read_only;
+  byId("answer-controls").hidden = !identity.groq_answers;
+  if (identity.semantic) {
+    const modes = byId("search-mode");
+    modes.prepend(new Option("Semantic + keyword", "semantic"));
+    modes.value = "semantic";
+  }
+  showView("investigate");
+  refreshDocuments();
+}
+
+function openPassword(mode) {
+  passwordMode = mode;
+  passwordForm.reset();
+  const signup = mode === "signup";
+  const label = signup ? "Sign up" : "Log in";
+  byId("password-title").textContent = label;
+  byId("password-submit").textContent = label;
+  byId("password").minLength = signup ? 12 : 1;
+  byId("password").autocomplete = signup ? "new-password" : "current-password";
+  byId("password-help").hidden = !signup;
+  message("password-message");
+  if (!passwordDialog.open) passwordDialog.showModal();
+}
+
+passwordForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const credentials = { username: byId("username").value.trim().toLowerCase(), password: byId("password").value };
+  const candidate = { controller: new AbortController() };
+  const submit = byId("password-submit");
+  submit.disabled = true;
+  message("password-message");
+  try {
+    if (passwordMode === "signup") {
+      await request("/auth/signup", { method: "POST", json: credentials }, candidate);
+      openPassword("login");
+      byId("username").value = credentials.username;
+    }
+    await request("/auth/login", { method: "POST", json: credentials }, candidate);
+    const identity = await request("/me", {}, candidate);
+    passwordDialog.close();
+    showWorkspace(candidate, identity);
+  } catch (error) {
+    report("password-message", error);
+  } finally {
+    submit.disabled = false;
+  }
+});
+
+async function restorePasswordSession() {
+  const candidate = { controller: new AbortController() };
+  try {
+    const status = await request("/auth/status", {}, candidate);
+    if (!status.enabled) return;
+    byId("password-actions").hidden = false;
+    byId("welcome-connect").textContent = "Use a workspace token";
+    byId("welcome-connect").className = "button outline";
+    const identity = await request("/me", {}, candidate);
+    if (!session && !connectDialog.open && !passwordDialog.open) showWorkspace(candidate, identity);
+  } catch {
+    // An unauthenticated visitor can continue from the welcome screen.
+  }
+}
+
+async function signOut() {
+  if (!session) return openConnect();
+  try {
+    if (session.identity.personal) await request("/auth/logout", { method: "POST", json: {} });
+    disconnect();
+  } catch (error) {
+    report("workspace-message", error);
+  }
+}
 
 function badge(status) {
   const node = element("span", "badge", statusLabels[status] || status);
@@ -422,8 +492,10 @@ async function showVersions(doc) {
   }
 }
 
-byId("account-button").addEventListener("click", () => session ? disconnect() : openConnect());
+byId("account-button").addEventListener("click", signOut);
 byId("welcome-connect").addEventListener("click", openConnect);
+byId("welcome-signup").addEventListener("click", () => openPassword("signup"));
+byId("welcome-login").addEventListener("click", () => openPassword("login"));
 byId("upload-button").addEventListener("click", () => showUpload());
 byId("refresh-documents").addEventListener("click", refreshDocuments);
 for (const button of document.querySelectorAll("[data-view]")) {
@@ -433,3 +505,5 @@ for (const button of document.querySelectorAll("[data-close]")) {
   button.addEventListener("click", () => button.closest("dialog").close());
 }
 connectDialog.addEventListener("close", () => connectForm.reset());
+passwordDialog.addEventListener("close", () => passwordForm.reset());
+restorePasswordSession();

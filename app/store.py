@@ -48,10 +48,11 @@ def new_id():
 
 
 class Store:
-    def __init__(self, root, workspace):
+    def __init__(self, root, workspace, *, personal=False):
         if not IDENTIFIER.fullmatch(workspace):
             raise Problem(404, "not_found", "Workspace not found.")
         self.workspace = workspace
+        self.personal = personal
         self.path = Path(root) / f"{workspace}.sqlite3"
 
     @contextmanager

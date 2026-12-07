@@ -9,7 +9,7 @@ from pathlib import Path
 from threading import Event, Lock, Thread
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, FastAPI, File, Form, Request, UploadFile
+from fastapi import APIRouter, Depends, FastAPI, File, Form, Request, Response, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
@@ -18,9 +18,10 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.exceptions import HTTPException
 
 from . import evaluation, ingest
+from .accounts import Accounts, COOKIE, SESSION_SECONDS, account_origin
 from .answers import grounded_answer, groq_available
 from .auth import Actor, authenticate, authorize, digest, identities
-from .bucket_backup import snapshot_to_bucket
+from .bucket_backup import snapshot_accounts_to_bucket, snapshot_to_bucket
 from .embeddings import load_embedder, semantic_available
 from .operations import Metrics, RateLimits, read_only, setting
 from .query import Question, feedback, investigate, query_result, search
@@ -43,9 +44,21 @@ async def lifespan(app):
     app.state.answer_limit = setting("TRACEGRAPH_ANSWERS_PER_MINUTE", 5)
     app.state.rate_limits = RateLimits()
     app.state.metrics = Metrics()
+    app.state.account_origin = account_origin()
+    if app.state.account_origin and not app.state.read_only and not getattr(app.state, "embedded_worker", False):
+        raise RuntimeError("Start the API with --with-worker when password accounts are enabled.")
+    app.state.account_capacity = setting("TRACEGRAPH_ACCOUNT_CAPACITY", 8)
+    accounts = Accounts(data_dir())
+    app.state.accounts = accounts
     app.state.stores = {
         workspace: Store(data_dir(), workspace) for workspace in {actor.workspace for actor in app.state.actors}
     }
+    if app.state.account_origin or accounts.path.exists():
+        accounts.migrate()
+        personal = accounts.stores()
+        if personal.keys() & app.state.stores.keys():
+            raise RuntimeError("An account workspace collides with the configured identity registry.")
+        app.state.stores.update(personal)
     for store in app.state.stores.values():
         store.migrate()
     directory = os.getenv("TRACEGRAPH_EMBEDDER_DIR")
@@ -56,7 +69,7 @@ async def lifespan(app):
         worker = Thread(
             name="tracegraph-ingestion",
             target=ingest.worker,
-            args=(list(app.state.stores.values()),),
+            args=(lambda: tuple(app.state.stores.values()),),
             kwargs={"chunk_chars": chunk_chars(), "stop": stop},
         )
         worker.start()
@@ -96,6 +109,9 @@ async def request_data(request, call_next):
     request.state.request_id = new_id()
     start = time.perf_counter()
     try:
+        if (request.method in {"POST", "PUT", "PATCH", "DELETE"}
+                and request.cookies.get(COOKIE) and "authorization" not in request.headers):
+            require_account_origin(request)
         if request.app.state.read_only and (
             request.method in {"PUT", "PATCH", "DELETE"} or (
                 request.method == "POST" and request.url.path not in {"/api/v1/search", "/api/v1/queries"}
@@ -158,6 +174,8 @@ async def handle_storage(request, error):
 
 def current_actor(request: Request, credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]):
     state = request.app.state
+    if "authorization" not in request.headers and state.account_origin:
+        return state.accounts.authenticate(request.cookies.get(COOKIE))
     address = request.client.host if request.client else "unknown"
     key = ("auth", address)
     state.rate_limits.count(key, state.auth_limit, record=False)
@@ -181,11 +199,15 @@ def backup_to_bucket(request: Request, credentials: Annotated[HTTPAuthorizationC
     if not backup_lock.acquire(blocking=False):
         raise Problem(409, "backup_running", "A backup is already running.")
     try:
-        for store in request.app.state.stores.values():
+        stores = [store for store in tuple(request.app.state.stores.values()) if not store.personal]
+        accounts = request.app.state.accounts
+        if accounts.path.exists():
+            stores.extend(snapshot_accounts_to_bucket(accounts).values())
+        for store in stores:
             snapshot_to_bucket(store)
     finally:
         backup_lock.release()
-    return {"status": "verified", "workspaces": len(request.app.state.stores)}
+    return {"status": "verified", "workspaces": len(stores)}
 
 
 def store_for(request, actor):
@@ -198,12 +220,74 @@ def limit_investigation(request: Request, actor: Actor, operation: str, limit: i
 
 @app.get("/metrics", include_in_schema=False)
 def metrics(request: Request, actor: Principal):
-    authorize(actor, admin=True)
+    authorize(actor, operator=True)
     return PlainTextResponse(request.app.state.metrics.render(), media_type="text/plain; version=0.0.4")
 
 
 class Payload(BaseModel):
     model_config = ConfigDict(extra="forbid")
+
+
+class CredentialsInput(Payload):
+    username: str = Field(min_length=3, max_length=32)
+    password: str = Field(min_length=1, max_length=128)
+
+
+def require_account_origin(request: Request):
+    origin = request.app.state.account_origin
+    if not origin or request.app.state.read_only:
+        raise Problem(404, "accounts_disabled", "Password accounts are unavailable.")
+    if request.headers.get("origin") != origin:
+        raise Problem(403, "invalid_origin", "Submit this request from the TraceGraph app.")
+    return origin
+
+
+def account_request(request, name, operation, limit):
+    origin = require_account_origin(request)
+    limits = request.app.state.rate_limits
+    limits.count(("password", operation), limit, record=True)
+    limits.count(("password", name.lower()), 5, record=True)
+    return origin
+
+
+def set_session_cookie(response, origin, token):
+    response.set_cookie(COOKIE, token, max_age=SESSION_SECONDS, path="/api/v1",
+                        httponly=True, secure=origin.startswith("https:"), samesite="strict")
+
+
+@api.get("/auth/status")
+def account_status(request: Request):
+    state = request.app.state
+    return {"enabled": bool(state.account_origin) and not state.read_only}
+
+
+@api.post("/auth/signup", status_code=201)
+def signup(request: Request, payload: CredentialsInput):
+    account_request(request, payload.username, "signup", 5)
+    state = request.app.state
+    store = state.accounts.signup(payload.username, payload.password, capacity=state.account_capacity,
+                                  reserved=state.stores)
+    state.stores[store.workspace] = store
+    return {"created": True}
+
+
+@api.post("/auth/login")
+def login(request: Request, payload: CredentialsInput, response: Response):
+    origin = account_request(request, payload.username, "login", 20)
+    accounts = request.app.state.accounts
+    token = accounts.login(payload.username, payload.password)
+    accounts.logout(request.cookies.get(COOKIE))
+    set_session_cookie(response, origin, token)
+    return {"authenticated": True}
+
+
+@api.post("/auth/logout")
+def logout(request: Request, response: Response):
+    origin = require_account_origin(request)
+    request.app.state.accounts.logout(request.cookies.get(COOKIE))
+    response.delete_cookie(COOKIE, path="/api/v1", httponly=True,
+                           secure=origin.startswith("https:"), samesite="strict")
+    return {"authenticated": False}
 
 
 class QueryInput(Payload):
@@ -240,6 +324,8 @@ def identity(request: Request, actor: Principal):
     profile: dict[str, str | bool] = {"name": actor.name, "workspace": actor.workspace, "role": actor.role}
     if request.app.state.read_only:
         profile["read_only"] = True
+    if actor.personal:
+        profile["personal"] = True
     if semantic_available():
         profile["semantic"] = True
     if not request.app.state.read_only and groq_available(actor.workspace):
@@ -318,7 +404,7 @@ def query(request: Request, payload: QueryInput, actor: Principal):
     filters = payload.model_dump(exclude={"workspace", "question"})
     limit_investigation(request, actor, "query", request.app.state.query_limit)
     return investigate(store_for(request, actor), actor.name, Question(payload.question, **filters),
-                       persist=not request.app.state.read_only)
+                       persist=not request.app.state.read_only and not actor.personal)
 
 
 @api.post("/answers")
@@ -344,7 +430,7 @@ def submit_feedback(request: Request, query_id: str, payload: FeedbackInput, act
 
 @api.post("/admin/evaluations", status_code=201)
 def run_evaluation(request: Request, payload: EvaluationInput, actor: Principal):
-    authorize(actor, admin=True)
+    authorize(actor, operator=True)
     if not eval_lock.acquire(blocking=False):
         raise Problem(409, "evaluation_busy", "An evaluation is already running.")
     try:
@@ -355,7 +441,7 @@ def run_evaluation(request: Request, payload: EvaluationInput, actor: Principal)
 
 @api.get("/admin/evaluations/{run_id}")
 def get_evaluation(request: Request, run_id: str, actor: Principal):
-    authorize(actor, admin=True)
+    authorize(actor, operator=True)
     return evaluation.evaluation_result(store_for(request, actor), run_id)
 
 

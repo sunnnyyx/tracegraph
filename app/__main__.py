@@ -10,13 +10,14 @@ import sqlite3
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from .accounts import Accounts, account_origin
 from .auth import digest, identities
 from .evaluation import evaluate, seed, seed_complete
 from .ingest import worker
 from .operations import configure_logging, read_only
 from .quickstart import quickstart
 from .query import Question, investigate
-from .recovery import backup_workspace, restore_workspace, rotate_backups
+from .recovery import backup_workspace, copy_accounts, restore_workspace, rotate_backups
 from .store import IDENTIFIER, Store, chunk_chars, data_dir
 
 
@@ -72,6 +73,8 @@ def main():
     restore = commands.add_parser("restore", help="restore a backup into a new workspace database")
     restore.add_argument("workspace")
     restore.add_argument("file", type=Path)
+    accounts_restore = commands.add_parser("restore-accounts", help="restore an account registry into fresh storage")
+    accounts_restore.add_argument("file", type=Path)
     start = commands.add_parser("quickstart", help="start and open a disposable, seeded local workspace")
     start.add_argument("--port", type=int, default=0)
     start.add_argument("--no-browser", action="store_true")
@@ -126,7 +129,9 @@ def main():
         stores = [Store(data_dir(), workspace) for workspace in sorted({item.workspace for item in identities()})]
         for store in stores:
             store.migrate()
-        worker(stores, chunk_chars=width)
+        if account_origin():
+            parser.error("Start the API with --with-worker when password accounts are enabled.")
+        worker(lambda: stores, chunk_chars=width)
     elif args.command == "seed":
         if args.workspace not in {item.workspace for item in identities() if item.role == "admin"}:
             parser.error("Supply an administrator's configured workspace.")
@@ -151,6 +156,11 @@ def main():
             parser.error(str(error))
         except sqlite3.Error as error:
             parser.error(f"SQLite {args.command} failed: {error}")
+    elif args.command == "restore-accounts":
+        try:
+            copy_accounts(args.file, Accounts(data_dir()).path)
+        except (OSError, ValueError, sqlite3.Error) as error:
+            parser.error(str(error))
     elif args.command == "quickstart":
         try:
             quickstart(port=args.port, open_browser=not args.no_browser)

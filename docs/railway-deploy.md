@@ -11,3 +11,11 @@ Use one Docker service to run the API and ingestion worker together, with SQLite
 7. Trigger **Railway daily backup** once while the workspace contains only a test document. Confirm the bucket contains the snapshot and the workflow reports a verified restore. TraceGraph downloads each uploaded snapshot and restores it into temporary isolated storage. The workflow runs daily at 02:37 UTC and keeps the most recent seven snapshot dates per workspace. For a manual recovery, download the snapshot privately from the bucket and follow the [recovery guide](recovery.md).
 
 Railway Free meters CPU, memory and storage. The dashboard requires Pro for native volume backup creation and schedules. Confirm the plan and monitor usage before storing real documents. The API starts again on an incoming request after sleep. Pending ingestion stays on the volume and can resume when the process comes back up. [Railway Free](https://docs.railway.com/pricing/free-plan) · [Railway buckets](https://docs.railway.com/storage-buckets)
+
+## Personal accounts
+
+Set `TRACEGRAPH_ACCOUNT_ORIGIN` to the exact HTTPS origin of the TraceGraph service without a trailing slash. The Railway startup wrapper already starts the API and worker together. For a loopback test, use the matching HTTP origin and start the API with `--with-worker`.
+
+Signup creates a username, password, and randomly identified personal workspace. Existing bearer-token workspaces remain private. Sessions use HTTP-only cookies and require the configured origin for browser writes. The default limit is eight personal accounts, configurable with `TRACEGRAPH_ACCOUNT_CAPACITY`. Each personal workspace can hold ten document versions up to 5 MiB total and 800 indexed passages. Free accounts use local search and citations. The workspace allowlist controls Groq.
+
+The private backup bucket includes the account registry under `tracegraph/_accounts/` and the personal workspace files under their respective workspace prefixes. To recover, use an isolated data directory. Run `python -m app restore-accounts SNAPSHOT.backup` for the account database and `python -m app restore WORKSPACE SNAPSHOT.backup` for each matching workspace using snapshots from the same UTC date. Restored users sign in again. Password accounts currently have no automated password reset.

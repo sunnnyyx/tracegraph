@@ -15,6 +15,7 @@ class Actor:
     workspace: str
     role: str
     token_hash: bytes
+    personal: bool = False
 
 
 def digest(token):
@@ -63,12 +64,14 @@ def authenticate(actors, token):
         if hmac.compare_digest(presented, actor.token_hash):
             match = actor
     if match is None:
-        raise Problem(401, "unauthenticated", "A valid bearer token is required.")
+        raise Problem(401, "unauthenticated", "Sign in or provide a valid bearer token.")
     return match
 
 
-def authorize(actor, workspace=None, *, admin=False):
+def authorize(actor, workspace=None, *, admin=False, operator=False):
     if workspace is not None and workspace != actor.workspace:
         raise Problem(404, "not_found", "Workspace not found.")
     if admin and actor.role != "admin":
         raise Problem(403, "forbidden", "This action requires an administrator.")
+    if operator and (actor.personal or actor.role != "admin"):
+        raise Problem(403, "forbidden", "This action requires a configured workspace administrator.")

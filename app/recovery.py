@@ -20,17 +20,21 @@ def require_empty(path):
             raise FileExistsError(f"The destination already exists or has SQLite sidecars: {path}")
 
 
-def verify_database(db):
-    if db.execute("PRAGMA user_version").fetchone()[0] != SCHEMA_VERSION:
-        raise ValueError("The database schema is incompatible with this TraceGraph release.")
+def verify_integrity(db):
     if db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
         raise ValueError("The SQLite integrity check failed.")
     if db.execute("PRAGMA foreign_key_check").fetchone() is not None:
         raise ValueError("The database has invalid foreign keys.")
+
+
+def verify_database(db):
+    if db.execute("PRAGMA user_version").fetchone()[0] != SCHEMA_VERSION:
+        raise ValueError("The database schema is incompatible with this TraceGraph release.")
+    verify_integrity(db)
     db.execute("INSERT INTO passages(passages) VALUES ('integrity-check')")
 
 
-def copy_database(source, destination, prepare):
+def copy_database(source, destination, prepare, *, verify=verify_database):
     require_empty(destination)
     destination.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     readonly = source.resolve().as_uri() + "?mode=ro"
@@ -48,7 +52,7 @@ def copy_database(source, destination, prepare):
                 current.backup(snapshot, pages=256, progress=check_timeout, sleep=0.1)
                 snapshot.execute("PRAGMA journal_mode = DELETE")
                 with snapshot:
-                    verify_database(snapshot)
+                    verify(snapshot)
                     prepare(snapshot)
         with staged.open("rb") as stream:
             os.fsync(stream.fileno())
@@ -77,6 +81,14 @@ def restore_workspace(store, source):
         snapshot.execute("DROP TABLE tracegraph_backup")
 
     copy_database(source, store.path, unmark)
+
+
+def copy_accounts(source, destination):
+    def discard_sessions(db):
+        db.execute("SELECT name, workspace, salt, password_hash FROM users LIMIT 0")
+        db.execute("DELETE FROM sessions")
+
+    copy_database(source, destination, discard_sessions, verify=verify_integrity)
 
 
 def rotate_backups(store, directory: Path, keep: int) -> Path:

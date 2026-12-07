@@ -4,7 +4,21 @@
 
 TraceGraph is a versioned evidence retrieval tool for incident response. When an incident timeline is corrected after the fact, analysts can search the evidence effective at an earlier date and cite the exact version they found.
 
-[Local setup](docs/getting-started.md) · [API](docs/api.md) · [Evaluation](docs/evaluation.md) · [Release checks](.github/workflows/ci.yml)
+[Live app](https://tracegraph-production-07ed68d4.up.railway.app) · [Local setup](docs/getting-started.md) · [API](docs/api.md) · [Evaluation](docs/evaluation.md) · [Release checks](.github/workflows/ci.yml)
+
+## Use the live workspace
+
+1. Open the [live app](https://tracegraph-production-07ed68d4.up.railway.app) and select **Sign up** to create a private workspace, or **Log in** to return. Existing workspace members can use **Use a workspace token**. Upload Markdown, plain text, or a text-based PDF up to 2 MiB and wait for **Indexed**.
+2. Choose **Semantic + keyword** and select **Search** to find passages by meaning and exact terms. TraceGraph runs the Potion Base 2M embedder on the application host and combines its ranking with SQLite full-text search. The service and effective-date filters apply to both rankings.
+3. Choose **Ask Groq** in a workspace with Groq enabled. TraceGraph sends the question and up to six matching passages to Groq, validates the selected line ranges, and displays verbatim excerpts with citations. **Open citation** shows the source, effective version, and exact lines. TraceGraph abstains when the model returns no valid selection. [Model setup and data flow](docs/model-answers.md)
+
+## Ask Groq and verify a citation
+
+The screenshots show the live Groq result for the fictional **Reconciliation** guide in a sample-only view of the TraceGraph UI. For “When does ledger reconciliation restart?”, Ask Groq returns the exact sentence from line 3 of the cited version.
+
+| Answer from cited passages | Source citation |
+| --- | --- |
+| [![TraceGraph showing a Groq answer from line 3 of the sample Reconciliation guide](docs/screenshots/ask-groq.jpg)](docs/screenshots/ask-groq.jpg) | [![TraceGraph citation viewer showing the exact sample passage and source version](docs/screenshots/answer-citation.jpg)](docs/screenshots/answer-citation.jpg) |
 
 ## Search and citation viewer
 

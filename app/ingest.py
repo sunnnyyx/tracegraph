@@ -55,8 +55,11 @@ def upload(store, *, source, title, service, effective_at, filename, mime, raw, 
             if tuple(previous[key] for key in ("digest", "title", "service", "kind", "synthetic")) != supplied:
                 raise Problem(409, "version_conflict", "This source already has a different version at that effective time.")
             return dict(document_id=doc_id, version_id=version_id, job_id=job_id, duplicate=True)
-        if db.execute("SELECT count(*) FROM versions").fetchone()[0] >= MAX_VERSIONS:
+        version_limit = 10 if store.personal else MAX_VERSIONS
+        if db.execute("SELECT count(*) FROM versions").fetchone()[0] >= version_limit:
             raise Problem(409, "workspace_capacity", "The workspace version limit has been reached.")
+        if store.personal and db.execute("SELECT coalesce(sum(length(artifact)), 0) FROM versions").fetchone()[0] + len(raw) > 5 * 1024**2:
+            raise Problem(409, "workspace_capacity", "The personal workspace has reached its 5 MiB upload limit.")
         if not db.execute("SELECT 1 FROM documents WHERE id=?", (doc_id,)).fetchone():
             if db.execute("SELECT count(*) FROM documents").fetchone()[0] >= MAX_DOCUMENTS:
                 raise Problem(409, "workspace_capacity", "The workspace document limit has been reached.")
@@ -137,7 +140,7 @@ def perform_one(store, *, chunk_chars=720):
         with store.connection(write=True) as db:
             if not db.execute("SELECT 1 FROM jobs WHERE id=? AND lease=?", (job["id"], token)).fetchone():
                 return True
-            if db.execute("SELECT count(*) FROM chunks").fetchone()[0] + len(chunks) > MAX_CHUNKS:
+            if db.execute("SELECT count(*) FROM chunks").fetchone()[0] + len(chunks) > (800 if store.personal else MAX_CHUNKS):
                 raise Problem(409, "workspace_capacity", "The workspace passage limit has been reached.")
             db.executemany("INSERT INTO chunks VALUES(?,?,?,?,?,?,?,?,?,?,?,?)", chunks)
             db.executemany("INSERT INTO passages VALUES(?,?)", [(row[0], row[3]) for row in chunks])
@@ -166,7 +169,7 @@ def worker(stores, *, chunk_chars, stop: Event | None = None):
         if heartbeat:
             Path(heartbeat).touch()
         worked = False
-        for store in stores:
+        for store in stores():
             if stop.is_set():
                 break
             try:

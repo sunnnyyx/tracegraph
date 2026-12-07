@@ -347,3 +347,4 @@ dialog::backdrop { background: #123c40a6; }
   .result-header { flex-direction: column; gap: 8px; }
   .form-grid { grid-template-columns: 1fr; }
 }
+.welcome-main #password-actions { justify-content: flex-start; margin-bottom: 12px; }
