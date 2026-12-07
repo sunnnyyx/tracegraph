@@ -14,7 +14,7 @@ Railway Free meters CPU, memory and storage. The dashboard requires Pro for nati
 
 ## Personal accounts
 
-Set `TRACEGRAPH_ACCOUNT_ORIGIN` to the exact HTTPS origin of the TraceGraph service without a trailing slash. The Railway startup wrapper already starts the API and worker together. For a loopback test, use the matching HTTP origin and start the API with `--with-worker`.
+The Railway startup wrapper enables accounts for the HTTPS origin from `RAILWAY_PUBLIC_DOMAIN` and starts the API and worker together. Set `TRACEGRAPH_ACCOUNT_ORIGIN` to the exact HTTPS origin without a trailing slash to override it, or set it to an empty value to disable password accounts. For a loopback test, use the matching HTTP origin and start the API with `--with-worker`.
 
 Signup creates a username, password, and randomly identified personal workspace. Existing bearer-token workspaces remain private. Sessions use HTTP-only cookies and require the configured origin for browser writes. The default limit is eight personal accounts, configurable with `TRACEGRAPH_ACCOUNT_CAPACITY`. Each personal workspace can hold ten document versions up to 5 MiB total and 800 indexed passages. Free accounts use local search and citations. The workspace allowlist controls Groq.
 
