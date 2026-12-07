@@ -90,6 +90,7 @@ app.mount("/assets", StaticFiles(directory=web / "assets"), name="web-assets")
 @app.get("/", include_in_schema=False)
 def investigation_ui():
     return FileResponse(web / "index.html", headers={
+        "Cache-Control": "no-cache",
         "Content-Security-Policy": "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
         "Referrer-Policy": "no-referrer",
         "X-Content-Type-Options": "nosniff",
